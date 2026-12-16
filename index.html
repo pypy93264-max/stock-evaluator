@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四層漏斗台股實戰定位評估工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列與快速代號查詢列 -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 品牌標題 -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center font-extrabold text-lg shadow-inner shrink-0">
+            4L
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">四層漏斗台股實戰定位評估工具</h1>
+            </div>
+            <p class="text-xs text-slate-400">輸入代號自動帶入指標 · 填入持有均價即時產出實戰定位</p>
+          </div>
+        </div>
+
+        <!-- 代號快速搜尋列 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <input id="quick-search-input" type="text" placeholder="輸入台股代號或名稱（如 2330）"
+              onkeydown="if(event.key==='Enter') handleQuickLookup()"
+              class="w-full pl-3.5 pr-9 py-2 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 outline-none" />
+            <span class="absolute right-3 top-2.5 text-slate-400 text-xs">⏎</span>
+          </div>
+          <button id="quick-search-btn" onclick="handleQuickLookup()"
+            class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+            <span id="search-btn-spinner" class="hidden animate-spin">⏳</span>
+            <span>查詢並自動帶入</span>
+          </button>
+          <button onclick="togglePasteParserModal()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition flex items-center justify-center gap-1 shrink-0">
+            <span>📋 貼上看盤文字解析</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 近期查詢動態紀錄列（最多保留近 5 筆） -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
+        <span class="text-[11px] font-medium text-slate-400 mr-1">近期查詢：</span>
+        <div id="recent-searches-container" class="flex flex-wrap items-center gap-1.5">
+          <!-- 動態渲染近 5 筆查詢紀錄 -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 提示訊息條 (取代 alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm flex items-center gap-2.5">
+      <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+      <span id="toast-msg">已更新追蹤清單</span>
+    </div>
+  </div>
+
+  <!-- 主內容區塊 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- 資料來源狀態列 -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs">
+        <span id="data-source-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="data-source-badge" class="font-semibold text-slate-700">資料來源：台股核心資料庫（2330 台積電）</span>
+      </div>
+      <span id="active-rule-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+        模式：未持有觀察評估
+      </span>
+    </div>
+
+    <!-- 上半部：左側基本資訊與四層診斷 (7 欄) ＋ 右側實戰定位結論 (5 欄) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左側欄：基本資訊區 ＋ 四層漏斗診斷卡片 -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">1. 個股基本資訊</h2>
+          <span class="text-xs text-slate-400">僅持有均價可輸入</span>
+        </div>
+
+        <!-- 6 格資訊卡片（前 5 格鎖定不可編輯且無鎖頭圖示，第 6 格持有均價可編輯） -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <!-- 1. 股票代號 -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">股票代號</label>
+            <input id="in-code" type="text" readonly
+              class="w-full px-3.5 py-2.5 text-sm font-bold rounded-full border border-slate-200 bg-slate-100/90 text-slate-700 cursor-default select-all outline-none" />
+          </div>
+
+          <!-- 2. 股票名稱 -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">股票名稱</label>
+            <input id="in-name" type="text" readonly
+              class="w-full px-3.5 py-2.5 text-sm font-bold rounded-full border border-slate-200 bg-slate-100/90 text-slate-700 cursor-default select-all outline-none" />
+          </div>
+
+          <!-- 3. 產業屬性 -->
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">產業屬性</label>
+            <input id="in-sector-display" type="text" readonly
+              class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-full border border-slate-200 bg-slate-100/90 text-slate-700 cursor-default outline-none" />
+            <input id="in-sector-key" type="hidden" value="tech" />
+          </div>
+
+          <!-- 4. 目前股價 (元) -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">目前股價 (元)</label>
+            <input id="in-price" type="text" readonly
+              class="w-full px-3.5 py-2.5 text-sm font-bold rounded-full border border-slate-200 bg-slate-100/90 text-slate-700 cursor-default outline-none" />
+          </div>
+
+          <!-- 5. 前瞻/預估本益比 (倍) -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">前瞻/預估本益比 (倍)</label>
+            <input id="in-pe" type="text" readonly
+              class="w-full px-3.5 py-2.5 text-sm font-bold rounded-full border border-slate-200 bg-slate-100/90 text-slate-700 cursor-default outline-none" />
+          </div>
+
+          <!-- 6. 持有均價（唯一可自由輸入） -->
+          <div>
+            <label class="flex items-center justify-between text-xs font-bold text-indigo-700 mb-1">
+              <span>持有均價</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">可輸入</span>
+            </label>
+            <input id="in-cost" type="number" step="0.01" placeholder="0 代表未持有" oninput="evaluateCurrent()"
+              class="w-full px-3.5 py-2.5 text-sm font-bold rounded-full border-2 border-indigo-400 bg-white text-slate-900 placeholder-slate-400 shadow-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+          </div>
+        </div>
+
+        <!-- 產業指標校準動態提示區 -->
+        <div id="sector-calibration-box" class="rounded-xl p-3 text-xs border leading-relaxed"></div>
+
+        <!-- 四層漏斗診斷卡片區 -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. 四層漏斗評估明細（滿分 100 分）</h3>
+          </div>
+
+          <!-- 第一層：獲利品質（30分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L1</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">獲利品質（30分）</span>
+                <span id="l1-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高ROE高毛利</span>
+              </div>
+              <span id="l1-score-text" class="text-sm font-extrabold text-indigo-600">29 / 30</span>
+            </div>
+            <p id="l1-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              近四季 ROE 38.2%、毛利率 66.4%，具頂尖定價權與高資本回報。
+            </p>
+          </div>
+
+          <!-- 第二層：成長動能（25分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L2</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">成長動能（25分）</span>
+                <span id="l2-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高速成長延續</span>
+              </div>
+              <span id="l2-score-text" class="text-sm font-extrabold text-indigo-600">24 / 25</span>
+            </div>
+            <p id="l2-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              近月營收 YoY +63.5%、累計 +48.2%，AI 與 HPC 需求強勁。
+            </p>
+          </div>
+
+          <!-- 第三層：產業催化劑（25分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L3</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">產業催化劑（25分）</span>
+                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">2nm/3nm放量強催化</span>
+              </div>
+              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">23 / 25</span>
+            </div>
+            <p id="l3-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              2nm/3nm 先進製程放量與 CoWoS 擴產支撐營運能見度。
+            </p>
+          </div>
+
+          <!-- 第四層：技術趨勢與籌碼（20分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L4</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">技術籌碼位階（20分）</span>
+                <span id="l4-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-100 text-sky-800 border border-sky-200">高檔震盪整理</span>
+              </div>
+              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
+            </div>
+            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              長線均線維持多頭，短線高檔震盪消化籌碼，流動性極佳。
+            </p>
+          </div>
+        </div>
+
+        <!-- 儲存至本機追蹤清單按鈕 -->
+        <div class="pt-1 flex items-center justify-end border-t border-slate-100">
+          <button onclick="saveToWatchlist()"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
+            <span>＋ 加入追蹤清單</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 右側欄：實戰定位結論儀表板 (5 欄) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 sticky top-24">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="res-code" class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-slate-900 text-white">2330</span>
+              <h2 id="res-name" class="text-lg font-bold text-slate-900">台積電</h2>
+              <span id="res-sector-label" class="text-xs text-slate-500">半導體 / AI供應鏈</span>
+            </div>
+            <div id="res-holding-info" class="text-xs text-slate-600 mt-1.5 font-medium">
+              現價 2,000 元 ｜ 前瞻本益比 20.36 倍 ｜ 未持有（觀察中）
+            </div>
+          </div>
+
+          <!-- 總分指標 -->
+          <div class="text-right shrink-0">
+            <div class="text-[11px] font-medium text-slate-400">四層總分</div>
+            <div class="flex items-baseline justify-end gap-0.5">
+              <span id="res-total-score" class="text-3xl font-extrabold text-indigo-600">92</span>
+              <span class="text-xs text-slate-400">/100</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 實戰定位大標籤橫幅 -->
+        <div id="res-tag-card" class="rounded-xl p-4 border bg-indigo-50/90 border-indigo-200">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">實戰定位結論</span>
+            <span id="res-status-pill" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-white/80 text-slate-700 border border-slate-200/80">觀察中</span>
+          </div>
+          <div id="res-tag-title" class="text-base sm:text-lg font-extrabold text-indigo-900">
+            基本面王者・大盤/科技風向球
+          </div>
+          <p id="res-tag-subtitle" class="text-xs mt-1.5 text-indigo-800/95 leading-relaxed">
+            先進製程護城河與獲利成長極強；考量 009816 與 0050 已高度涵蓋，建議列為 B 級核心風向球，不需重複追高單押。
+          </p>
+        </div>
+
+        <!-- 四層漏斗視覺漏斗條（比例對應 30 / 25 / 25 / 20 滿分） -->
+        <div class="space-y-2.5 bg-slate-50/80 p-4 rounded-xl border border-slate-200/80">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-700">四層漏斗過濾結構</span>
+            <span id="res-metrics-mini" class="text-[11px] text-slate-500 font-medium">ROE 38.2% · 毛利 66.4% · 營收 +63.5%</span>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 font-medium">L1 獲利品質（滿分 30）</span>
+              <span id="bar-l1-val" class="font-bold text-slate-800">29 / 30</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="bar-l1" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 97%"></div>
+            </div>
+          </div>
+
+          <div class="pl-2">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 font-medium">L2 成長動能（滿分 25）</span>
+              <span id="bar-l2-val" class="font-bold text-slate-800">24 / 25</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="bar-l2" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 96%"></div>
+            </div>
+          </div>
+
+          <div class="pl-4">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 font-medium">L3 產業催化劑（滿分 25）</span>
+              <span id="bar-l3-val" class="font-bold text-slate-800">23 / 25</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="bar-l3" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 92%"></div>
+            </div>
+          </div>
+
+          <div class="pl-6">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 font-medium">L4 技術趨勢與籌碼（滿分 20）</span>
+              <span id="bar-l4-val" class="font-bold text-slate-800">16 / 20</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div id="bar-l4" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 80%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 具體操作指令 -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            操作指令
+          </h3>
+          <ul id="res-actions" class="space-y-1.5 text-xs text-slate-700 leading-relaxed pl-1">
+            <!-- 動態產生 -->
+          </ul>
+        </div>
+
+        <!-- 邏輯失效條件與風險提醒 -->
+        <div class="rounded-xl bg-rose-50/75 border border-rose-200/80 p-3.5 space-y-1.5">
+          <h3 class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+            <span>⚠️ 失效條件與風險</span>
+          </h3>
+          <ul id="res-risks" class="space-y-1 text-xs text-rose-900/90 leading-relaxed list-disc list-inside">
+            <!-- 動態產生 -->
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- 下半部：我的追蹤清單總表 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">3. 我的追蹤清單（點擊列可載入上方檢視）</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportJSON()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition">
+            📤 匯出備份 (.json)
+          </button>
+          <button onclick="triggerImportJSON()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition">
+            📥 匯入還原 (.json)
+          </button>
+          <input id="import-json-input" type="file" accept=".json,application/json" onchange="handleImportJSONFile(event)" class="hidden" />
+          <button onclick="exportCSV()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">
+            📊 匯出 CSV
+          </button>
+          <button id="btn-clear-list" onclick="handleClearWatchlist()" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 transition">
+            🗑️ 清空清單
+          </button>
+          <button id="btn-load-sample" onclick="handleLoadSampleWatchlist()" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 transition">
+            ↺ 載入範例
+          </button>
+        </div>
+      </div>
+
+      <!-- 定位標籤篩選列 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500">定位篩選：</span>
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white">全部 (<span id="count-all">0</span>)</button>
+        <button onclick="setFilter('action')" id="filter-action" class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">續抱修復 / 值得追蹤</button>
+        <button onclick="setFilter('watch')" id="filter-watch" class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">風向球 / 觀察備選</button>
+        <button onclick="setFilter('trim')" id="filter-trim" class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">逢反彈調節 / 精簡名單</button>
+      </div>
+
+      <!-- 響應式表格 -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">代號 / 名稱</th>
+              <th class="px-4 py-3 text-left">產業屬性</th>
+              <th class="px-4 py-3 text-right">目前股價 / 持有均價</th>
+              <th class="px-4 py-3 text-center">四層總分</th>
+              <th class="px-4 py-3 text-left">實戰定位結論</th>
+              <th class="px-4 py-3 text-left">催化劑摘要</th>
+              <th class="px-4 py-3 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="watchlist-tbody" class="divide-y divide-slate-100 bg-white text-xs sm:text-sm">
+            <!-- 動態渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 貼上 Yahoo/Goodinfo 文字自動解析彈窗 -->
+  <div id="paste-parser-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📋 貼上 Yahoo股市 / Goodinfo 文字解析</h3>
+          <p class="text-xs text-slate-500 mt-0.5">複製看盤網頁一段數據貼上，自動萃取並帶入</p>
+        </div>
+        <button onclick="togglePasteParserModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <textarea id="paste-raw-textarea" rows="6" placeholder="範例：&#10;台積電 2330 成交價 2000.00 本益比 20.36 倍&#10;近四季 ROE 38.2% 最新單季毛利率 66.4%&#10;11月營收年增率 +63.5%"
+        class="w-full p-3 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="togglePasteParserModal()" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50">取消</button>
+        <button onclick="parsePastedMarketText()" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">解析並帶入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 匯入 JSON 還原模式選擇彈窗 -->
+  <div id="import-mode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📥 匯入備份檔還原</h3>
+          <p id="import-preview-summary" class="text-xs text-slate-500 mt-0.5">已讀取備份資料</p>
+        </div>
+        <button onclick="closeImportModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+        <p>請選擇還原方式（將同步更新追蹤清單、持有均價與近期查詢紀錄）：</p>
+        <ul class="list-disc list-inside text-slate-500 space-y-1">
+          <li><strong>覆蓋還原</strong>：完全取代目前瀏覽器內的清單（適合換電腦同步）。</li>
+          <li><strong>合併匯入</strong>：保留現有清單，並更新或補入備份檔內的標的。</li>
+        </ul>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeImportModal()" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50">取消</button>
+        <button onclick="confirmImportJSON('merge')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">合併匯入</button>
+        <button onclick="confirmImportJSON('overwrite')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">覆蓋還原</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. 產業校準提示規則（精簡版）
+    const SECTOR_CALIBRATION = {
+      '半導體 / AI供應鏈': {
+        type: 'indigo',
+        text: '💡 產業校準：連動全球 AI 資本支出；大型權值（台積電、聯發科、鴻海等）已涵蓋於 009816/0050，避免重複追高單押。'
+      },
+      'AI伺服器 ODM': {
+        type: 'indigo',
+        text: '💡 產業校準：系統組裝毛利率約 6%～11%，重點追蹤「ROE 效率、次世代 AI 機櫃放量與營業利益率趨勢」。'
+      },
+      'IC設計 / 記憶體': {
+        type: 'amber',
+        text: '💡 產業校準：具報價與庫存循環特性，低本益比常出現在景氣高峰；需留意報價見頂風險，避免循環高點追高。'
+      },
+      '電子通路': {
+        type: 'sky',
+        text: '💡 產業校準：通路毛利率約 4%～6%，重點看「營業利益率、高毛利併購綜效與配息防禦力」，適合做景氣對照組。'
+      },
+      '租賃金融': {
+        type: 'indigo',
+        text: '💡 產業校準：不適用毛利率邏輯，改看「ROE、延滯率/逾放比與利差趨勢」；若與金融/高息 ETF 重疊度高請控管比重。'
+      },
+      '營建資產': {
+        type: 'amber',
+        text: '💡 產業校準：採完工交屋法認列，單月營收波動大；配合轉向市值型與月月配 ETF 主軸，建議趁獲利或反彈分批調節。'
+      },
+      '傳統製造': {
+        type: 'rose',
+        text: '⚠️ 產業校準：鞋材、水泥、鋼鐵等傳統循環股與「減少傳產單押、集中核心 ETF」主軸相左，建議列為反彈調節名單。'
+      },
+      '電子商務 / 內需消費': {
+        type: 'sky',
+        text: '💡 產業校準：內需電商與消費股受台灣零售景氣與同業補貼競爭影響，重點追蹤「營收年增續航力、營業利益率與高息保護」。'
+      },
+      '軟體 / 網通 / 其他': {
+        type: 'sky',
+        text: '💡 產業校準：重點追蹤「月營收續航力、毛利率變化與日均成交量」，避免配置成交量過低的冷門股。'
+      }
+    };
+
+    // 009816 / 0050 高度重疊的大型權值代表代號
+    const CORE_ETF_HEAVYWEIGHTS = ['2330', '2454', '2317', '2308', '3711', '2382', '2357', '2303', '2881', '2882', '2891', '3034', '2379'];
+
+    // 2. 內建台股核心資料庫（涵蓋全部指定 29+ 檔核心標的，含完整四層唯讀診斷明細）
+    // 配分標準：L1 獲利品質(30分) + L2 成長動能(25分) + L3 產業催化劑(25分) + L4 技術趨勢與籌碼(20分) = 100分
+    const TAIWAN_STOCK_DB = {
+      '2330': {
+        code: '2330', name: '台積電', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 2000, pe: 20.36, roe: 38.2, gm: 66.4, yoy: 63.5, ytdYoy: 48.2, liquidity: 'high',
+        l1: 29, l1Tag: '高ROE高毛利', l1Desc: '近四季 ROE 38.2%、最新毛利率 66.4%，先進製程定價權與獲利品質居全球半導體之冠。',
+        l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +63.5%、累計營收年增 +48.2%，AI 與 HPC 晶圓代工需求強勁。',
+        l3: 23, l3Tag: '2nm/3nm放量強催化', l3Desc: '2奈米/3奈米先進製程放量與 AI 晶片需求強勁，CoWoS 先進封裝產能持續擴充。',
+        l4: 16, l4Tag: '高檔震盪整理', l4Desc: '長線均線維持多頭架構，短線隨科技股震盪消化籌碼，日均成交量極充沛。',
+        catalystSummary: '2奈米/3奈米放量與 AI 晶片需求強勁；009816/0050 已高度涵蓋，列為核心風向球'
+      },
+      '6669': {
+        code: '6669', name: '緯穎', sector: 'AI伺服器 ODM', categoryKey: 'odm',
+        price: 1395, pe: 13.2, roe: 29.4, gm: 10.8, yoy: 12.0, ytdYoy: 28.5, liquidity: 'high',
+        l1: 27, l1Tag: '高ROE優等生', l1Desc: '純雲端資料中心 ODM 龍頭，近四季 ROE 29.4%、毛利率 10.8% 領先同業代工廠。',
+        l2: 18, l2Tag: '短期過渡整理', l2Desc: '近月營收年增率 YoY +12.0%、累計年增 +28.5%，正處舊款與次世代 AI 機櫃產品世代交替過渡期。',
+        l3: 23, l3Tag: '次世代機櫃預期差', l3Desc: '前瞻本益比已大幅修正，2027 年次世代 GPU 與 CSP 自研 ASIC 機櫃放量將帶來明顯估值修復空間。',
+        l4: 13, l4Tag: '低檔築底修正', l4Desc: '股價於均線下方打底整理，量縮等待法人重新回補買超訊號。',
+        catalystSummary: '次世代 GPU 與 CSP 自研 ASIC 機櫃放量預期差，前瞻本益比修正後具估值修復潛力'
+      },
+      '8299': {
+        code: '8299', name: '群聯', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
+        price: 520, pe: 12.5, roe: 18.8, gm: 34.2, yoy: 42.0, ytdYoy: 36.4, liquidity: 'high',
+        l1: 24, l1Tag: '高毛利控制晶片', l1Desc: '近四季 ROE 18.8%、毛利率 34.2%，企業級 SSD 與高階 NAND 控制晶片占比提升，非低階顆粒廠。',
+        l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +42.0%、累計年增 +36.4%，AI 推論端帶動資料中心儲存需求大增。',
+        l3: 15, l3Tag: '具報價循環轉折風險', l3Desc: '企業級 AI 儲存方案放量，但市場同時緊盯 NAND 顆粒報價何時見頂的循環反轉風險。',
+        l4: 16, l4Tag: '高檔震盪劇烈', l4Desc: '單價高且波動劇烈，股價處於高檔區間震盪，不適合左側盲目追高。',
+        catalystSummary: '企業級 AI 儲存與大容量 SSD 獲利強悍，但具顆粒報價循環風險，僅作風向球不追高'
+      },
+      '3036': {
+        code: '3036', name: '文曄', sector: '電子通路', categoryKey: 'channel',
+        price: 115, pe: 12.8, roe: 12.4, gm: 4.6, yoy: 38.5, ytdYoy: 41.2, liquidity: 'high',
+        l1: 21, l1Tag: '通路結構優化', l1Desc: '近四季 ROE 12.4%、毛利率 4.6%（併購歐美高毛利通路商後結構顯著改善）。',
+        l2: 23, l2Tag: '雙引擎穩健成長', l2Desc: '近月營收年增率 YoY +38.5%、累計年增 +41.2%，AI 伺服器零組件拉貨與歐美庫存回溫並進。',
+        l3: 20, l3Tag: '併購綜效＋高息防禦', l3Desc: '跨國併購 Future Electronics 綜效持續發酵，兼具 AI 通路成長與穩定配息防禦力。',
+        l4: 16, l4Tag: '均線之上穩健整理', l4Desc: '股性溫和穩健，回檔幅度相對有限，與 3702 大聯大互為產業景氣對照組。',
+        catalystSummary: '跨國併購綜效持續發酵＋AI 伺服器零組件拉貨，兼具成長與配息防禦力'
+      },
+      '3702': {
+        code: '3702', name: '大聯大', sector: '電子通路', categoryKey: 'channel',
+        price: 78.5, pe: 13.5, roe: 10.5, gm: 4.1, yoy: 15.2, ytdYoy: 14.8, liquidity: 'high',
+        l1: 20, l1Tag: '穩健通路龍頭', l1Desc: '近四季 ROE 10.5%、毛利率 4.1%，營運規模與代理線完整，獲利表現穩健。',
+        l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +15.2%、累計年增 +14.8%，電子零組件庫存去化後穩步回升。',
+        l3: 18, l3Tag: '防禦領息對照組', l3Desc: '股性較文曄牛皮防禦，適合做為觀察電子通路整體拉貨溫度的產業對照組。',
+        l4: 15, l4Tag: '區間橫盤整理', l4Desc: '均線糾結平穩，籌碼變動溫和。',
+        catalystSummary: 'IC 通路龍頭股性防禦穩健，與文曄互為產業景氣對照組'
+      },
+      '2385': {
+        code: '2385', name: '群光', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 94.9, pe: 11.2, roe: 21.5, gm: 20.4, yoy: 6.5, ytdYoy: 7.2, liquidity: 'high',
+        l1: 25, l1Tag: '高ROE穩健獲利', l1Desc: '近四季 ROE 21.5%、毛利率 20.4%，影像與鍵盤電源產品組合優化使獲利維持高檔。',
+        l2: 17, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +6.5%、累計年增 +7.2%，AI PC 鍵盤與邊緣影像鏡頭穩步出貨。',
+        l3: 19, l3Tag: 'AI邊緣＋高殖利率保護', l3Desc: '具備高股息率下檔保護，AI PC 換機潮與邊緣 AI 影像應用提供中長線支撐。',
+        l4: 13, l4Tag: '回檔整理築底', l4Desc: '短線隨大盤回檔修正，跌破均價區但下檔有殖利率支撐。',
+        catalystSummary: 'AI 邊緣影像與 AI PC 鍵盤受惠，具備高股息保護，無需恐慌殺低'
+      },
+      '5871': {
+        code: '5871', name: '中租-KY', sector: '租賃金融', categoryKey: 'finance',
+        price: 93.6, pe: 9.2, roe: 14.2, gm: 0, yoy: -3.5, ytdYoy: -2.1, liquidity: 'high',
+        l1: 16, l1Tag: '獲利受延滯率壓抑', l1Desc: '近四季 ROE 14.2%，但受中國與東協市場信用減損與延滯率升高影響，獲利動能受壓抑。',
+        l2: 10, l2Tag: '衰退承壓調整中', l2Desc: '近月營收年增率 YoY -3.5%、累計年增 -2.1%，放款業務趨於審慎保守。',
+        l3: 14, l3Tag: '降息循環＋資產品質修復', l3Desc: '隨降息循環資金成本逐步下降，靜待中國大陸延滯率見頂回落帶來估值修復。',
+        l4: 9, l4Tag: '空頭弱勢打底', l4Desc: '中長期均線下彎且外資調節壓力仍在，股價處於低檔打底階段。',
+        catalystSummary: '受海外延滯率影響處於逆風打底，不殺低，耐心等營運回溫反彈至均價區分批調節'
+      },
+      '2548': {
+        code: '2548', name: '華固', sector: '營建資產', categoryKey: 'construction',
+        price: 98.9, pe: 11.5, roe: 15.0, gm: 30.2, yoy: 12.0, ytdYoy: 15.4, liquidity: 'high',
+        l1: 23, l1Tag: '優質營建獲利穩', l1Desc: '近四季 ROE 15.0%、毛利率 30.2%，品牌建商推案與獲利品質在營建股中名列前茅。',
+        l2: 19, l2Tag: '交屋穩健入帳', l2Desc: '近月營收年增率 YoY +12.0%、累計年增 +15.4%，商辦與住宅建案依序完工入帳。',
+        l3: 17, l3Tag: '高配息但受房市政策牽動', l3Tag: '高配息防禦', l3Desc: '未來兩年完工案源明確且配息大方，但營建族群仍受央行信用管制政策壓抑估值。',
+        l4: 15, l4Tag: '站穩成本區整理', l4Desc: '股價站穩均線與成本區之上，成交量溫和。',
+        catalystSummary: '體質優良的營建股，但配合降低營建集中度與轉向月月配 ETF，建議逢高分批保本出場'
+      },
+      '2542': {
+        code: '2542', name: '興富發', sector: '營建資產', categoryKey: 'construction',
+        price: 39.4, pe: 9.8, roe: 13.5, gm: 28.5, yoy: 45.0, ytdYoy: 38.0, liquidity: 'high',
+        l1: 22, l1Tag: '交屋高峰獲利佳', l1Desc: '近四季 ROE 13.5%、毛利率 28.5%，大型建案集中完工入帳帶動本期獲利跳升。',
+        l2: 22, l2Tag: '完工入帳高年增', l2Desc: '近月營收年增率 YoY +45.0%、累計年增 +38.0%（屬營建完工入帳高峰期）。',
+        l3: 15, l3Tag: '一次性入帳＋政策逆風', l3Desc: '營建入帳具高度不連續性，且受房市信用管制影響，適合趁獲利波段鎖利。',
+        l4: 16, l4Tag: '高檔區間震盪', l4Desc: '股價處於相對高檔區間，適合執行分批獲利了結紀律。',
+        catalystSummary: '大型建案入帳帶動帳面大幅獲利，符合第一梯隊優先分批獲利了結轉入 009816'
+      },
+      '9904': {
+        code: '9904', name: '寶成', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 24.55, pe: 8.5, roe: 9.2, gm: 24.8, yoy: 3.2, ytdYoy: 4.5, liquidity: 'high',
+        l1: 18, l1Tag: '傳統製鞋獲利平穩', l1Desc: '近四季 ROE 9.2%、毛利率 24.8%，製鞋本業回穩但整體資本報酬率偏低。',
+        l2: 15, l2Tag: '低速緩步回溫', l2Desc: '近月營收年增率 YoY +3.2%、累計年增 +4.5%，品牌客戶庫存去化結束後僅溫和復甦。',
+        l3: 13, l3Tag: '缺乏長線高成長催化劑', l3Desc: '受全球運動品牌訂單波動與東南亞人工成本上升限制，估值難以大幅擴張。',
+        l4: 13, l4Tag: '均線糾結橫盤', l4Desc: '股價長期在區間內牛皮整理，缺乏主流資金青睞。',
+        catalystSummary: '含息成本已回本，屬典型傳統製造業，建議趁反彈優先出清變現轉進核心 ETF'
+      },
+      '1102': {
+        code: '1102', name: '亞泥', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 32.0, pe: 11.2, roe: 6.8, gm: 14.5, yoy: -2.5, ytdYoy: -1.8, liquidity: 'high',
+        l1: 16, l1Tag: '景氣循環獲利偏低', l1Desc: '近四季 ROE 6.8%、毛利率 14.5%，中國水泥市場供過於求壓抑整體獲利表現。',
+        l2: 11, l2Tag: '營收小幅衰退', l2Desc: '近月營收年增率 YoY -2.5%、累計年增 -1.8%，基礎建設需求平淡。',
+        l3: 13, l3Tag: '高息防禦但成長受限', l3Desc: '雖有穩定配息與轉投資支撐，但傳統水泥產業缺乏結構性成長動能。',
+        l4: 13, l4Tag: '貼近均線牛皮整理', l4Desc: '股價波動極低，長期呈現橫盤整理格局。',
+        catalystSummary: '股價已貼近含息成本，建議趁反彈至均價區分批保本出清，以 00919/00878 取代領息'
+      },
+      '9938': {
+        code: '9938', name: '百和', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 30.4, pe: 14.5, roe: 9.8, gm: 34.5, yoy: 8.5, ytdYoy: 10.2, liquidity: 'high',
+        l1: 19, l1Tag: '毛利率回升但ROE偏低', l1Desc: '近四季 ROE 9.8%、毛利率 34.5%，高毛利織帶與針織經編緹花產品比重回升。',
+        l2: 18, l2Tag: '溫和復甦成長', l2Desc: '近月營收年增率 YoY +8.5%、累計年增 +10.2%，運動鞋材客戶拉貨逐步回溫。',
+        l3: 14, l3Tag: '鞋材景氣循環股', l3Desc: '營運高度連動全球運動品牌銷售週期，缺乏獨立於景氣之外的爆發催化劑。',
+        l4: 10, l4Tag: '均線下彎弱勢整理', l4Desc: '股價尚未站回中長期均線之上，技術面仍需時間打底。',
+        catalystSummary: '鞋材織帶傳統製造股，不殺低，耐心等反彈靠近含息成本區再分批調節'
+      },
+      '2382': {
+        code: '2382', name: '廣達', sector: 'AI伺服器 ODM', categoryKey: 'odm',
+        price: 295, pe: 16.5, roe: 28.0, gm: 8.2, yoy: 35.0, ytdYoy: 32.8, liquidity: 'high',
+        l1: 26, l1Tag: '高ROE代工龍頭', l1Desc: '近四季 ROE 28.0%、毛利率 8.2%，AI 伺服器高單價系統出貨帶動股東權益報酬率大躍進。',
+        l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +35.0%、累計年增 +32.8%，北美雲端大廠 AI 機櫃持續放量。',
+        l3: 21, l3Tag: 'AI算力核心指標', l3Desc: '受惠全球 CSP 擴大 AI 資本支出，與車用電子雙引擎支撐長線訂單能見度。',
+        l4: 16, l4Tag: '均線之上整理', l4Desc: '長線維持多頭結構，已納入 009816 與 0050 核心成分股。',
+        catalystSummary: 'AI 伺服器出貨暢旺，作為觀察全球 AI 算力資本支出的核心風向球'
+      },
+      '2357': {
+        code: '2357', name: '華碩', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 610, pe: 13.8, roe: 15.2, gm: 15.6, yoy: 24.0, ytdYoy: 21.5, liquidity: 'high',
+        l1: 23, l1Tag: '獲利結構穩健', l1Desc: '近四季 ROE 15.2%、毛利率 15.6%，AI 伺服器與電競高階產品拉升整體毛利水準。',
+        l2: 22, l2Tag: '營收強勁成長', l2Desc: '近月營收年增率 YoY +24.0%、累計年增 +21.5%，AI PC 與伺服器業務同步放量。',
+        l3: 20, l3Tag: 'AI PC＋伺服器雙成長', l3Desc: '兼具 AI PC 換機潮題材與高股息殖利率保護，基本面能見度佳。',
+        l4: 16, l4Tag: '多頭均線整理', l4Desc: '股價站穩中長期均線，已透過 009816/0050/0056 間接持有。',
+        catalystSummary: 'AI PC 與伺服器雙成長並具高息保護，列為科技品牌與終端換機風向球'
+      },
+      '3711': {
+        code: '3711', name: '日月光投控', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 168, pe: 15.6, roe: 11.5, gm: 16.5, yoy: 11.2, ytdYoy: 9.8, liquidity: 'high',
+        l1: 21, l1Tag: '封測龍頭獲利穩健', l1Desc: '近四季 ROE 11.5%、毛利率 16.5%，先進封裝比重提升帶動毛利率逐季改善。',
+        l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +11.2%、累計年增 +9.8%，測試業務與先進封裝訂單成長最快。',
+        l3: 22, l3Tag: 'CoWoS先進封裝外溢受惠', l3Desc: '承接台積電先進封裝外溢訂單與 AI 晶片測試需求，資本支出持續擴大。',
+        l4: 16, l4Tag: '多頭趨勢整理', l4Desc: '股價維持在季線與年線之上，是 009816 重要權值成分股。',
+        catalystSummary: '先進封裝與 AI 晶片測試需求強勁，作為半導體後段封測景氣風向球'
+      },
+      '2404': {
+        code: '2404', name: '漢唐', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 430, pe: 13.5, roe: 32.0, gm: 14.2, yoy: 19.5, ytdYoy: 18.0, liquidity: 'high',
+        l1: 26, l1Tag: '超高ROE廠務龍頭', l1Desc: '近四季 ROE 32.0%、毛利率 14.2%，無塵室統包工程獲利效率與配息率極高。',
+        l2: 21, l2Tag: '營收穩健加速', l2Desc: '近月營收年增率 YoY +19.5%、累計年增 +18.0%，海內外晶圓廠建廠工程持續認列。',
+        l3: 21, l3Tag: '晶圓廠擴產能見度高', l3Desc: '受惠大客戶海內外先進製程與先進封裝廠務擴建，在手訂單維持歷史高檔。',
+        l4: 16, l4Tag: '均線之上穩健推進', l4Desc: '籌碼安定且具高殖利率保護，適合追蹤半導體資本支出進度。',
+        catalystSummary: '晶圓廠無塵室建廠龍頭，在手訂單能見度高，追蹤半導體擴廠進度風向球'
+      },
+      '3293': {
+        code: '3293', name: '鈊象', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 890, pe: 18.5, roe: 52.0, gm: 96.5, yoy: 26.8, ytdYoy: 28.4, liquidity: 'high',
+        l1: 30, l1Tag: '滿分級超高毛利ROE', l1Desc: '近四季 ROE 52.0%、毛利率 96.5%，線上博弈與遊戲授權商業模式現金流極度強悍。',
+        l2: 23, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +26.8%、累計年增 +28.4%，東南亞與歐美授權市場持續擴張。',
+        l3: 17, l3Tag: '授權擴張但受政策敏感', l3Desc: '海外線上博弈授權滲透率續升，但單一產業且對各國博弈法規與匯率較敏感。',
+        l4: 15, l4Tag: '高單價區間震盪', l4Desc: '股價近 900 元單價門檻高，適合列為高毛利軟體獲利指標觀察。',
+        catalystSummary: '博弈遊戲授權獨角獸，獲利能力極強，但單價高且屬單一產業，列為指標觀察'
+      },
+      '4766': {
+        code: '4766', name: '南寶', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 215, pe: 11.8, roe: 19.5, gm: 31.8, yoy: 9.2, ytdYoy: 10.5, liquidity: 'mid',
+        l1: 24, l1Tag: '高ROE特化轉型股', l1Desc: '近四季 ROE 19.5%、毛利率 31.8%，鞋用接著劑龍頭獲利體質優於一般傳統化工股。',
+        l2: 18, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +9.2%、累計年增 +10.5%，接著劑本業穩健復甦。',
+        l3: 18, l3Tag: '半導體用膠轉型題材', l3Desc: '積極切入半導體先進封裝與電子特化用膠，但現階段半導體營收比重仍在逐步放量期。',
+        l4: 14, l4Tag: '量能溫和區間整理', l4Desc: '日均成交量屬中等水準，股價於均線附近平穩整理。',
+        catalystSummary: '跨足半導體與電子用膠具轉型潛力，持續追蹤特化營收佔比是否放量、未達規模前不急買'
+      },
+      '2881': {
+        code: '2881', name: '富邦金', sector: '租賃金融', categoryKey: 'finance',
+        price: 88.5, pe: 10.2, roe: 14.8, gm: 0, yoy: 25.0, ytdYoy: 28.0, liquidity: 'high',
+        l1: 24, l1Tag: '金控獲利王體質佳', l1Desc: '近四季 ROE 14.8%，壽險投資收益與銀行本業雙強，穩居台灣金控獲利龍頭。',
+        l2: 22, l2Tag: '獲利動能強勁', l2Desc: '近月營收/自結獲利年增率 YoY +25.0%，資本市場多頭帶動財富管理與投資收益大增。',
+        l3: 20, l3Tag: '高配息預期＋ETF重疊', l3Desc: '明年股利配發能力佳，但已透過 009816、00919 與 00878 高度間接持有。',
+        l4: 16, l4Tag: '多頭均線穩步墊高', l4Desc: '法人籌碼穩定，作為觀察整體金融股與明年配息政策的风向球即可。',
+        catalystSummary: '金控獲利龍頭，已透過 009816/00919/00878 間接持有，留作觀察金融股息政策'
+      },
+      '2890': {
+        code: '2890', name: '永豐金', sector: '租賃金融', categoryKey: 'finance',
+        price: 23.8, pe: 12.5, roe: 11.5, gm: 0, yoy: 14.2, ytdYoy: 15.6, liquidity: 'high',
+        l1: 22, l1Tag: '銀行證券雙引擎穩健', l1Desc: '近四季 ROE 11.5%，銀行利差穩健加上證券經紀與財管手續費成長，資產品質優良。',
+        l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +14.2%、累計年增 +15.6%，獲利表現穩健。',
+        l3: 19, l3Tag: '穩定配息＋ETF涵蓋', l3Desc: '配息政策穩定且併購效益顯現，已納入多檔高股息 ETF 成分股。',
+        l4: 16, l4Tag: '均線之上穩健整理', l4Desc: '股價波動低、籌碼安定。',
+        catalystSummary: '銀行與證券雙引擎穩健，已透過高股息 ETF 間接持有，作金融防禦觀察指標'
+      },
+      '5880': {
+        code: '5880', name: '合庫金', sector: '租賃金融', categoryKey: 'finance',
+        price: 25.35, pe: 17.5, roe: 7.8, gm: 0, yoy: 6.2, ytdYoy: 5.8, liquidity: 'high',
+        l1: 19, l1Tag: '官股金控防禦穩健', l1Desc: '近四季 ROE 7.8%，官股金控放款體質穩健，波動度低。',
+        l2: 16, l2Tag: '溫和緩步成長', l2Desc: '近月營收年增率 YoY +6.2%、累計年增 +5.8%，核心利息與手續費收入平穩。',
+        l3: 18, l3Tag: '官股防禦領息底倉', l3Desc: '具備官股金控穩定配股配息特性，適合當作長期領息防禦底倉。',
+        l4: 15, l4Tag: '低波動橫盤整理', l4Desc: '股性極為牛皮防禦，抗跌性佳。',
+        catalystSummary: '零成本金控防禦底倉，完全沒有心理壓力，可永久續領股息或當作緊急備用金'
+      },
+      '2379': {
+        code: '2379', name: '瑞昱', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
+        price: 495, pe: 15.8, roe: 19.5, gm: 50.2, yoy: 14.5, ytdYoy: 16.2, liquidity: 'high',
+        l1: 25, l1Tag: '高毛利網通IC龍頭', l1Desc: '近四季 ROE 19.5%、毛利率 50.2%，產品組合優化使毛利率穩居 50% 大關之上。',
+        l2: 20, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +14.5%、累計年增 +16.2%，Wi-Fi 7 與車用乙太網路逐步放量。',
+        l3: 20, l3Tag: 'Wi-Fi 7規格升級催化', l3Desc: '受惠 AI PC 與路由器 Wi-Fi 7 滲透率提升，帶動單價與毛利同步向上。',
+        l4: 16, l4Tag: '均線之上整理', l4Desc: '法人籌碼穩定，已納入 009816 與高股息 ETF 成分股。',
+        catalystSummary: 'Wi-Fi 7 與車用網通晶片規格升級受惠，作為消費性與網通 IC 設計景氣風向球'
+      },
+      '3034': {
+        code: '3034', name: '聯詠', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
+        price: 505, pe: 14.2, roe: 31.0, gm: 40.5, yoy: 5.8, ytdYoy: 6.4, liquidity: 'high',
+        l1: 27, l1Tag: '高ROE高配息IC設計', l1Desc: '近四季 ROE 31.0%、毛利率 40.5%，高階 OLED 驅動晶片與 ASIC 貢獻高股東回報。',
+        l2: 17, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +5.8%、累計年增 +6.4%，消費性電子需求平穩回溫。',
+        l3: 19, l3Tag: 'OLED滲透＋高股息保護', l3Desc: '邊緣 AI 裝置與高階 OLED 面板滲透率提升，且歷年配息率高具殖利率保護。',
+        l4: 14, l4Tag: '區間震盪整理', l4Desc: '股價在均線區間整理，已透過 009816/00919/00878 間接持有。',
+        catalystSummary: '驅動 IC 與 ASIC 設計龍頭，高 ROE 與高配息保護，留作觀察消費性電子溫度'
+      },
+      '2303': {
+        code: '2303', name: '聯電', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 46.5, pe: 11.8, roe: 13.2, gm: 33.5, yoy: 4.2, ytdYoy: 3.8, liquidity: 'high',
+        l1: 22, l1Tag: '成熟製程穩健獲利', l1Desc: '近四季 ROE 13.2%、毛利率 33.5%，特殊製程與 22/28 奈米產能利用率維持穩健。',
+        l2: 16, l2Tag: '低速平穩成長', l2Desc: '近月營收年增率 YoY +4.2%、累計年增 +3.8%，成熟製程復甦步調較溫和。',
+        l3: 17, l3Tag: '高息防禦但受同業競爭', l3Desc: '具備高股息率下檔保護，但成熟製程仍面臨中國同業擴產價格競爭壓力。',
+        l4: 13, l4Tag: '低檔均線整理', l4Desc: '股價在年線下方震盪整理，已透過 00919/00878 間接持有。',
+        catalystSummary: '成熟製程防禦高息代表，已透過高股息 ETF 間接持有，觀察成熟製程報價即可'
+      },
+      '2327': {
+        code: '2327', name: '國巨*', sector: '電子通路', categoryKey: 'channel',
+        price: 545, pe: 13.2, roe: 15.8, gm: 35.0, yoy: 12.8, ytdYoy: 13.5, liquidity: 'high',
+        l1: 24, l1Tag: '高毛利利基型被動元件', l1Desc: '近四季 ROE 15.8%、毛利率 35.0%，高階鉭質電容與感測器占比逾七成，擺脫低階削價競爭。',
+        l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +12.8%、累計年增 +13.5%，AI 伺服器高階被動元件用量倍增。',
+        l3: 20, l3Tag: 'AI伺服器用量倍增催化', l3Desc: 'AI 伺服器對高容值 MLCC 與鉭電容需求大增，帶動產品組合持續升級。',
+        l4: 15, l4Tag: '均線之上整理', l4Desc: '單價較高且籌碼穩定，適合作為電子零組件景氣風向球。',
+        catalystSummary: '高階被動元件與感測器龍頭，觀察 AI 伺服器被動元件用量與工業庫存回補指標'
+      },
+      '3596': {
+        code: '3596', name: '智易', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 165, pe: 12.4, roe: 18.2, gm: 15.1, yoy: 9.5, ytdYoy: 8.8, liquidity: 'high',
+        l1: 23, l1Tag: '網通模範生獲利穩', l1Desc: '近四季 ROE 18.2%、毛利率 15.1%，營運效率與庫存控管在網通廠中表現優異。',
+        l2: 18, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +9.5%、累計年增 +8.8%，歐美電信寬頻與 5G FWA 訂單回溫。',
+        l3: 19, l3Tag: 'Wi-Fi 7＋5G FWA升級', l3Desc: '受惠歐美電信商基礎建設升級與新興市場寬頻普及，獲利維持穩健增長。',
+        l4: 16, l4Tag: '均線之上穩健推進', l4Desc: '股價沿季線穩健走升，籌碼面相對安定。',
+        catalystSummary: '網通設備穩健成長股，觀察歐美電信寬頻庫存回補與 Wi-Fi 7 升級溫度'
+      },
+      '6206': {
+        code: '6206', name: '飛捷', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 92.0, pe: 12.0, roe: 17.5, gm: 36.8, yoy: 11.0, ytdYoy: 12.4, liquidity: 'mid',
+        l1: 24, l1Tag: '高毛利POS與Edge AI', l1Desc: '近四季 ROE 17.5%、毛利率 36.8%，軟硬體整合方案拉升整體毛利率表現。',
+        l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +11.0%、累計年增 +12.4%，歐美零售與餐飲自動化需求回升。',
+        l3: 19, l3Tag: 'Edge AI零售落地＋高息', l3Desc: '旗下 Berry AI 切入速食餐飲影像辨識，兼具 Edge AI 題材與高配息保護。',
+        l4: 15, l4Tag: '量能溫和均線整理', l4Desc: '日均成交量屬中等水準，股價於均線之上平穩整理。',
+        catalystSummary: 'POS 端點銷售與 Edge AI 應用穩健，配息率高，列為邊緣 AI 落地觀察指標'
+      },
+      '6214': {
+        code: '6214', name: '精誠', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 124, pe: 15.5, roe: 13.5, gm: 22.8, yoy: 8.8, ytdYoy: 9.5, liquidity: 'high',
+        l1: 22, l1Tag: '資服龍頭獲利穩健', l1Desc: '近四季 ROE 13.5%、毛利率 22.8%，企業軟體授權與雲端維運經常性收入占比高。',
+        l2: 18, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +8.8%、累計年增 +9.5%，受惠企業數位轉型與資安合規需求。',
+        l3: 19, l3Tag: '企業AI導入與資安剛需', l3Desc: '協助台灣大型企業導入生成式 AI 與雲端資安架構，具備長期剛性需求。',
+        l4: 15, l4Tag: '均線之上平穩整理', l4Desc: '股性穩健防禦，籌碼安定。',
+        catalystSummary: '台灣資訊服務龍頭，企業雲端與 AI 導入剛需穩定，列為軟體服務風向球'
+      },
+      '5483': {
+        code: '5483', name: '中美晶', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 148, pe: 12.2, roe: 14.0, gm: 31.0, yoy: 4.5, ytdYoy: 3.2, liquidity: 'high',
+        l1: 22, l1Tag: '母以子貴獲利穩健', l1Desc: '近四季 ROE 14.0%、毛利率 31.0%，主要獲利來自轉投資環球晶。',
+        l2: 16, l2Tag: '低速打底回溫', l2Desc: '近月營收 YoY +4.5%、累計 +3.2%，矽晶圓庫存去化接近尾聲。',
+        l3: 18, l3Tag: '矽晶圓落底＋高息保護', l3Desc: '12 吋先進製程矽晶圓需求回升，高配息提供下檔殖利率支撐。',
+        l4: 13, l4Tag: '低檔均線打底中', l4Desc: '股價於年線下方打底，等待矽晶圓全面復甦訊號。',
+        catalystSummary: '母以子貴（環球晶）與高股息保護，觀察半導體矽晶圓落底風向球'
+      },
+      '8454': {
+        code: '8454', name: '富邦媒', sector: '電子商務 / 內需消費', categoryKey: 'consumer',
+        price: 196.5, pe: 18.73, roe: 28.5, gm: 9.6, yoy: 2.1, ytdYoy: 2.4, liquidity: 'high',
+        l1: 24, l1Tag: '高ROE電商龍頭', l1Desc: '近四季 ROE 28.5%、毛利率 9.6%，台灣 B2C 電商市占龍頭且現金流穩健。',
+        l2: 14, l2Tag: '內需成長放緩', l2Desc: '近月營收 YoY +2.1%、累計 +2.4%，受疫後高基期與跨境電商補貼競爭壓抑增速。',
+        l3: 15, l3Tag: '跨境競爭壓抑估值', l3Desc: 'RMN 零售媒體廣告與物流自動化支撐獲利，但酷澎等對手補貼戰限制估值擴張。',
+        l4: 11, l4Tag: '長線修正打底中', l4Desc: '中長期均線下彎修正，處於估值消化與打底整理階段。',
+        catalystSummary: '台灣 B2C 電商龍頭、ROE 佳但受跨境電商競爭壓抑成長，列為內需消費觀察指標'
+      }
+    };
+
+    // 預設追蹤清單（僅供手動點選「↺ 載入範例」使用，初次開站不寫死個人清單）
+    const SAMPLE_WATCHLIST_CODES = ['2330', '6669', '8299', '3036', '2385', '5871', '2548', '2542', '9904', '1102'];
+
+    const STORAGE_KEY = 'four_layer_readonly_watchlist_v4';
+    const RECENT_STORAGE_KEY = 'four_layer_recent_searches_v2';
+    let watchlist = [];
+    let recentSearches = [];
+    let currentFilter = 'all';
+    let pendingImportPayload = null;
+
+    // 範例持有均價（僅供「↺ 載入範例」演示用）
+    function getSampleCost(code) {
+      const sampleCosts = {
+        '6669': 1557.58,
+        '2385': 104.41,
+        '5871': 115.35,
+        '2548': 95.78,
+        '2542': 27.06,
+        '9904': 24.21,
+        '1102': 32.17
+      };
+      return sampleCosts[code] || 0;
+    }
+
+    // 初始化（初次開啟網站預設為空的追蹤清單 0 筆，不寫死個人資料）
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) {
+        try {
+          const parsed = JSON.parse(saved);
+          watchlist = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          watchlist = [];
+        }
+      } else {
+        watchlist = [];
+      }
+
+      // 讀取近期查詢紀錄（最多 5 筆，初次開啟預設空紀錄）
+      const savedRecent = localStorage.getItem(RECENT_STORAGE_KEY);
+      if (savedRecent !== null) {
+        try {
+          const parsedRecent = JSON.parse(savedRecent);
+          recentSearches = Array.isArray(parsedRecent) ? parsedRecent.slice(0, 5) : [];
+        } catch (e) {
+          recentSearches = [];
+        }
+      } else {
+        recentSearches = [];
+      }
+      renderRecentSearches();
+
+      const initialCode = recentSearches[0]?.code || '2330';
+      lookupStock(initialCode, false, false);
+      renderWatchlist();
+    });
+
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist));
+    }
+
+    function saveRecentStorage() {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentSearches));
+    }
+
+    // 記錄並更新「近期查詢」（最多保留 5 筆，最新排最左，重複移至第一位）
+    function recordRecentSearch(code, name) {
+      if (!code) return;
+      const cleanCode = String(code).trim().toUpperCase();
+      const displayName = name || TAIWAN_STOCK_DB[cleanCode]?.name || '';
+      recentSearches = recentSearches.filter(item => item.code !== cleanCode);
+      recentSearches.unshift({ code: cleanCode, name: displayName });
+      if (recentSearches.length > 5) {
+        recentSearches = recentSearches.slice(0, 5);
+      }
+      saveRecentStorage();
+      renderRecentSearches();
+    }
+
+    function renderRecentSearches() {
+      const container = document.getElementById('recent-searches-container');
+      if (!container) return;
+      if (recentSearches.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400">尚無近期查詢（可搜尋如 2330、6669、8299）</span>`;
+        return;
+      }
+      container.innerHTML = recentSearches.map(item => `
+        <button onclick="lookupStock('${item.code}', true, true)"
+          class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 transition">
+          ${item.code} ${item.name}
+        </button>
+      `).join('');
+    }
+
+    function showToast(msg, isWarn = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.textContent = isWarn ? '!' : '✓';
+      icon.className = isWarn ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold';
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // 頂部搜尋列觸發
+    function handleQuickLookup() {
+      const raw = document.getElementById('quick-search-input').value.trim();
+      if (!raw) {
+        showToast('請輸入台股代號或名稱（例如 2330 或 台積電）', true);
+        return;
+      }
+      let targetCode = raw.toUpperCase();
+      if (!TAIWAN_STOCK_DB[targetCode]) {
+        const byName = Object.values(TAIWAN_STOCK_DB).find(s => s.name.includes(raw) || raw.includes(s.name));
+        if (byName) targetCode = byName.code;
+      }
+      lookupStock(targetCode, true);
+    }
+
+    // 雙軌自動帶入引擎：優先嘗試 FinMind 免費公開 API 補充最新報價與營收 ＋ 內建核心資料庫
+    async function lookupStock(code, notify = true, addToRecent = true) {
+      const cleanCode = String(code).trim().toUpperCase();
+      document.getElementById('quick-search-input').value = cleanCode;
+
+      const spinner = document.getElementById('search-btn-spinner');
+      const sourceDot = document.getElementById('data-source-dot');
+      const sourceBadge = document.getElementById('data-source-badge');
+
+      spinner.classList.remove('hidden');
+
+      const savedItem = watchlist.find(s => s.code === cleanCode);
+      const dbItem = TAIWAN_STOCK_DB[cleanCode];
+      let baseData = savedItem ? { ...dbItem, ...savedItem } : (dbItem ? { ...dbItem } : null);
+
+      let liveFetched = false;
+      let livePrice = null;
+      let livePE = null;
+      let liveYoY = null;
+      let liveName = null;
+
+      // 嘗試串接 FinMind 免費公開 API（設定 2.5 秒逾時保護）
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500);
+
+        const today = new Date();
+        const startDate = new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const revStartDate = new Date(today.getTime() - 400 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+        const [priceRes, perRes, revRes] = await Promise.allSettled([
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${cleanCode}&start_date=${startDate}`, { signal: controller.signal }),
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPER&data_id=${cleanCode}&start_date=${startDate}`, { signal: controller.signal }),
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=${cleanCode}&start_date=${revStartDate}`, { signal: controller.signal })
+        ]);
+        clearTimeout(timeoutId);
+
+        if (priceRes.status === 'fulfilled' && priceRes.value.ok) {
+          const pJson = await priceRes.value.json();
+          if (pJson.data && pJson.data.length > 0) {
+            const latest = pJson.data[pJson.data.length - 1];
+            if (latest.close) {
+              livePrice = Number(latest.close);
+              liveFetched = true;
+            }
+          }
+        }
+
+        if (perRes.status === 'fulfilled' && perRes.value.ok) {
+          const perJson = await perRes.value.json();
+          if (perJson.data && perJson.data.length > 0) {
+            const latestPer = perJson.data[perJson.data.length - 1];
+            if (latestPer.PER && Number(latestPer.PER) > 0) {
+              livePE = Number(latestPer.PER);
+              liveFetched = true;
+            }
+          }
+        }
+
+        if (revRes.status === 'fulfilled' && revRes.value.ok) {
+          const revJson = await revRes.value.json();
+          if (revJson.data && revJson.data.length >= 13) {
+            const latestRev = revJson.data[revJson.data.length - 1];
+            const prevYearRev = revJson.data.find(r => r.revenue_year === latestRev.revenue_year - 1 && r.revenue_month === latestRev.revenue_month);
+            if (prevYearRev && Number(prevYearRev.revenue) > 0) {
+              liveYoY = Number((((Number(latestRev.revenue) - Number(prevYearRev.revenue)) / Number(prevYearRev.revenue)) * 100).toFixed(1));
+              liveFetched = true;
+            }
+          }
+        }
+
+        if (!baseData) {
+          const infoRes = await fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo&data_id=${cleanCode}`);
+          if (infoRes.ok) {
+            const infoJson = await infoRes.json();
+            if (infoJson.data && infoJson.data.length > 0) {
+              liveName = infoJson.data[0].stock_name;
+            }
+          }
+        }
+      } catch (err) {
+        // 離線或跨域受限時自動使用內建資料庫
+      } finally {
+        spinner.classList.add('hidden');
+      }
+
+      if (baseData || liveFetched || liveName) {
+        const finalYoY = liveYoY !== null ? liveYoY : (baseData ? baseData.yoy : 0);
+        const autoL2 = liveYoY !== null
+          ? (liveYoY >= 25 ? 24 : liveYoY >= 15 ? 21 : liveYoY >= 5 ? 18 : liveYoY >= 0 ? 15 : 10)
+          : (baseData ? baseData.l2 : 18);
+
+        const merged = {
+          code: cleanCode,
+          name: (baseData && baseData.name) || liveName || `台股 ${cleanCode}`,
+          sector: (baseData && baseData.sector) || '一般產業 / 綜合',
+          categoryKey: (baseData && baseData.categoryKey) || 'other',
+          price: livePrice !== null ? livePrice : (baseData ? baseData.price : 0),
+          pe: livePE !== null ? livePE : (baseData ? baseData.pe : 0),
+          cost: baseData ? (baseData.cost || 0) : 0,
+          roe: baseData ? baseData.roe : 15.0,
+          gm: baseData ? baseData.gm : 20.0,
+          yoy: finalYoY,
+          ytdYoy: baseData ? baseData.ytdYoy : finalYoY,
+          liquidity: baseData ? baseData.liquidity : 'high',
+          l1: baseData ? baseData.l1 : 22,
+          l1Tag: baseData ? baseData.l1Tag : '獲利品質穩健',
+          l1Desc: baseData ? baseData.l1Desc : '已帶入基礎獲利指標。',
+          l2: autoL2,
+          l2Tag: liveYoY !== null ? (liveYoY >= 15 ? '高速成長延續' : liveYoY >= 5 ? '溫和穩健成長' : liveYoY >= 0 ? '短期過渡整理' : '衰退承壓') : (baseData ? baseData.l2Tag : '溫和穩健成長'),
+          l2Desc: liveYoY !== null ? `最新單月營收 YoY ${liveYoY >= 0 ? '+' : ''}${liveYoY}%。` : (baseData ? baseData.l2Desc : '已帶入近期營收成長動能。'),
+          l3: baseData ? baseData.l3 : 19,
+          l3Tag: baseData ? baseData.l3Tag : '產業趨勢追蹤',
+          l3Desc: baseData ? baseData.l3Desc : '已帶入產業基本面與估值位階評估。',
+          l4: baseData ? baseData.l4 : 15,
+          l4Tag: baseData ? baseData.l4Tag : '均線區間整理',
+          l4Desc: baseData ? baseData.l4Desc : '依據目前股價位階與流動性判定。',
+          catalystSummary: baseData ? baseData.catalystSummary : '已自動帶入公開數據，可輸入持有均價檢視定位'
+        };
+
+        window._currentStock = merged;
+        populateReadonlyUI(merged);
+        if (addToRecent) {
+          recordRecentSearch(merged.code, merged.name);
+        }
+
+        if (liveFetched && baseData) {
+          sourceDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
+          sourceBadge.textContent = `資料來源：即時報價/營收 ＋ 核心資料庫（${merged.code} ${merged.name}）`;
+          if (notify) showToast(`已自動帶入 ${merged.code} ${merged.name}`);
+        } else if (baseData) {
+          sourceDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0';
+          sourceBadge.textContent = `資料來源：核心資料庫（${merged.code} ${merged.name}）`;
+          if (notify) showToast(`已自動帶入 ${merged.code} ${merged.name}`);
+        } else {
+          sourceDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+          sourceBadge.textContent = `資料來源：公開報價（${merged.code} ${merged.name}）`;
+          if (notify) showToast(`已帶入 ${merged.code} ${merged.name}`);
+        }
+      } else {
+        sourceDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        sourceBadge.textContent = `尚無 ${cleanCode} 內建資料，請點右上角「📋 貼上看盤文字解析」`;
+        showToast(`尚無 ${cleanCode} 內建資料，可使用貼上看盤文字解析`, true);
+      }
+    }
+
+    function populateReadonlyUI(data) {
+      document.getElementById('in-code').value = data.code;
+      document.getElementById('in-name').value = data.name;
+      document.getElementById('in-sector-display').value = data.sector;
+      document.getElementById('in-sector-key').value = data.categoryKey;
+      document.getElementById('in-price').value = data.price || '-';
+      document.getElementById('in-pe').value = data.pe > 0 ? data.pe : '不適用';
+      document.getElementById('in-cost').value = data.cost > 0 ? data.cost : '';
+
+      // 更新左側四層診斷卡片
+      document.getElementById('l1-status-badge').textContent = data.l1Tag;
+      document.getElementById('l1-score-text').textContent = `${data.l1} / 30`;
+      document.getElementById('l1-detail-text').textContent = data.l1Desc;
+
+      document.getElementById('l2-status-badge').textContent = data.l2Tag;
+      document.getElementById('l2-score-text').textContent = `${data.l2} / 25`;
+      document.getElementById('l2-detail-text').textContent = data.l2Desc;
+
+      document.getElementById('l3-status-badge').textContent = data.l3Tag;
+      document.getElementById('l3-score-text').textContent = `${data.l3} / 25`;
+      document.getElementById('l3-detail-text').textContent = data.l3Desc;
+
+      document.getElementById('l4-status-badge').textContent = data.l4Tag;
+      document.getElementById('l4-score-text').textContent = `${data.l4} / 20`;
+      document.getElementById('l4-detail-text').textContent = data.l4Desc;
+
+      evaluateCurrent();
+    }
+
+    // 3. 貼上 Yahoo/Goodinfo 文字自動解析（冷門股免手動輸入）
+    function togglePasteParserModal() {
+      document.getElementById('paste-parser-modal').classList.toggle('hidden');
+    }
+
+    function parsePastedMarketText() {
+      const text = document.getElementById('paste-raw-textarea').value.trim();
+      if (!text) {
+        showToast('請先貼上從 Yahoo股市 或 Goodinfo 複製的文字', true);
+        return;
+      }
+
+      const codeMatch = text.match(/\b(00\d{3,4}[A-Z]?|\d{4})\b/);
+      const priceMatch = text.match(/(?:成交價|收盤價|股價|現價|市價)[^\d\-]*([\d,]+(?:\.\d+)?)/i) || text.match(/\b(\d{2,4}\.\d{1,2})\b/);
+      const peMatch = text.match(/(?:本益比|PER|前瞻本益比)[^\d\-]*([\d]+(?:\.\d+)?)/i);
+      const roeMatch = text.match(/(?:ROE|股東權益報酬率)[^\d\-]*([\-]?\d+(?:\.\d+)?)\s*%?/i);
+      const gmMatch = text.match(/(?:毛利率)[^\d\-]*([\-]?\d+(?:\.\d+)?)\s*%?/i);
+      const yoyMatch = text.match(/(?:營收年增|年增率|YoY)[^\d\-+]*([+\-]?\d+(?:\.\d+)?)\s*%?/i);
+
+      const code = codeMatch ? codeMatch[1] : (window._currentStock?.code || '9999');
+      let name = TAIWAN_STOCK_DB[code]?.name || '';
+      if (!name) {
+        const nameBefore = text.match(new RegExp(`([\\u4e00-\\u9fa5A-Za-z\\-*]{2,8})\\s*\\(?${code}\\)?`));
+        const nameAfter = text.match(new RegExp(`${code}\\s*([\\u4e00-\\u9fa5A-Za-z\\-*]{2,8})`));
+        if (nameBefore && !['成交價', '收盤價', '本益比', '毛利率'].includes(nameBefore[1])) name = nameBefore[1];
+        else if (nameAfter && !['成交價', '收盤價', '本益比', '毛利率'].includes(nameAfter[1])) name = nameAfter[1];
+        else name = `自訂解析 ${code}`;
+      }
+
+      const price = priceMatch ? parseFloat(priceMatch[1].replace(/,/g, '')) : 0;
+      const pe = peMatch ? parseFloat(peMatch[1]) : 0;
+      const roe = roeMatch ? parseFloat(roeMatch[1]) : 12.0;
+      const gm = gmMatch ? parseFloat(gmMatch[1]) : 20.0;
+      const yoy = yoyMatch ? parseFloat(yoyMatch[1]) : 8.0;
+
+      const l1 = roe >= 25 ? 28 : roe >= 15 ? 24 : roe >= 10 ? 20 : 14;
+      const l2 = yoy >= 25 ? 24 : yoy >= 15 ? 21 : yoy >= 5 ? 18 : yoy >= 0 ? 15 : 10;
+      const l3 = pe > 0 && pe <= 16 ? 20 : 17;
+      const l4 = 15;
+
+      const parsedStock = {
+        code,
+        name,
+        sector: TAIWAN_STOCK_DB[code]?.sector || '一般產業 / 綜合',
+        categoryKey: TAIWAN_STOCK_DB[code]?.categoryKey || 'other',
+        price,
+        pe,
+        cost: parseFloat(document.getElementById('in-cost').value) || 0,
+        roe,
+        gm,
+        yoy,
+        ytdYoy: yoy,
+        liquidity: 'mid',
+        l1,
+        l1Tag: roe >= 15 ? '穩健獲利品質' : '獲利水準普通',
+        l1Desc: `ROE ${roe}%、毛利率 ${gm}%。`,
+        l2,
+        l2Tag: yoy >= 15 ? '高速成長延續' : yoy >= 5 ? '溫和穩健成長' : '成長動能平緩',
+        l2Desc: `單月營收 YoY ${yoy >= 0 ? '+' : ''}${yoy}%。`,
+        l3,
+        l3Tag: pe > 0 && pe <= 16 ? '估值區間合理' : '估值與題材觀察',
+        l3Desc: pe > 0 ? `目前本益比約 ${pe} 倍。` : '已自動解析基本面指標。',
+        l4,
+        l4Tag: '均線區間整理',
+        l4Desc: '可輸入持有均價檢視損益與建議。',
+        catalystSummary: `文字解析建立（ROE ${roe}% / 營收 ${yoy >= 0 ? '+' : ''}${yoy}%）`
+      };
+
+      window._currentStock = parsedStock;
+      populateReadonlyUI(parsedStock);
+      recordRecentSearch(parsedStock.code, parsedStock.name);
+      togglePasteParserModal();
+      showToast(`已解析並帶入 ${parsedStock.code} ${parsedStock.name}`);
+    }
+
+    // 4. 實戰定位結論計算引擎（內建個人資產配置規則，自動依據「持有 / 未持有」切換提醒與指令）
+    function computePositioning(data, userCostOverride = null) {
+      const l1 = Number(data.l1) || 0;
+      const l2 = Number(data.l2) || 0;
+      const l3 = Number(data.l3) || 0;
+      const l4 = Number(data.l4) || 0;
+      const totalScore = Math.min(100, Math.max(0, l1 + l2 + l3 + l4));
+
+      const price = Number(data.price) || 0;
+      const pe = Number(data.pe) || 0;
+      const cost = userCostOverride !== null ? Number(userCostOverride) : (Number(data.cost) || 0);
+      const hasCost = cost > 0 && price > 0;
+      const pnlPct = hasCost ? ((price - cost) / cost) * 100 : null;
+
+      let tagTitle = '';
+      let tagSubtitle = '';
+      let theme = 'indigo'; // emerald, indigo, amber, rose
+      let category = 'watch'; // action, watch, trim
+      let actions = [];
+      let risks = [];
+
+      // 情境 A：傳統製造 / 營建資產調節校準（依持有狀態自動區分調節指令與未持有避開提醒）
+      if (data.categoryKey === 'cyclical' || data.categoryKey === 'construction') {
+        if (hasCost && pnlPct >= -1) {
+          tagTitle = '傳產/營建獲利保本區・優先分批調節';
+          tagSubtitle = pnlPct >= 0
+            ? `已持有（均價 ${cost} 元，帳面 +${pnlPct.toFixed(1)}%），符合優先獲利/保本變現條件，建議分批出場轉入 009816 與月月配 ETF。`
+            : `已持有（均價 ${cost} 元，帳面 ${pnlPct.toFixed(1)}%），股價貼近成本區，可分批保本出清以簡化傳產部位。`;
+          theme = 'amber';
+          category = 'trim';
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：建議趁近期股價在成本線之上或附近分 2 批出清變現。`);
+          actions.push('收回資金按 <strong>70% 轉入 009816（長線複利）＋ 30% 補足月月配 ETF（0056/00878/00919）</strong>。');
+        } else if (hasCost) {
+          tagTitle = '傳產循環套牢區・不殺低逢反彈調節';
+          tagSubtitle = `已持有（均價 ${cost} 元，帳面 ${pnlPct.toFixed(1)}%），不建議殺在低點，耐心等營運回溫反彈靠近均價再分批減碼。`;
+          theme = 'rose';
+          category = 'trim';
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：<strong>不殺低、不加碼攤平</strong>，設定反彈靠近持有均價區再分批調節。`);
+          actions.push('領息功能交由 0056＋00878＋00919 取代，不再增加傳統製造或營建單押部位。');
+        } else {
+          tagTitle = '傳產/營建循環股・不符合轉型主軸';
+          tagSubtitle = '目前未持有。與「減少傳產單押、集中市值型與月月配 ETF」方向相左，建議略過不建倉。';
+          theme = 'rose';
+          category = 'trim';
+          actions.push('<strong>未持有（觀察中）</strong>：不建議動用新資金買進，將銀彈集中於 009816 與月月配 ETF。');
+        }
+        risks.push('景氣循環股在獲利高峰期往往本益比最低，切忌因表面低本益比而逆勢攤平。');
+      }
+      // 情境 B：結構逆風 / 弱勢打底（如中租-KY）
+      else if (totalScore < 60) {
+        tagTitle = hasCost ? '結構逆風打底區・不殺低等反彈調節' : '基本面逆風整理・暫緩介入觀察';
+        tagSubtitle = hasCost
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct.toFixed(1)}%），基本面與均線尚未翻多，不盲目攤平，等反彈靠近均價再分批調節。`
+          : '目前未持有。獲利動能與技術趨勢同步偏弱，靜待基本面與延滯率/庫存出現明確轉折訊號。';
+        theme = 'rose';
+        category = 'trim';
+        if (hasCost) {
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：現階段不急著砍在谷底，待營運回溫反彈接近持有均價區再分批減碼。`);
+          actions.push('新資金優先配置於自動複利核心（009816），避免在弱勢股上過度鎖死資金。');
+        } else {
+          actions.push('<strong>未持有（觀察中）</strong>：暫不列入買進名單，持續追蹤下一季財報與營收是否止跌回升。');
+        }
+        risks.push('若後續營收年增持續擴大衰退或資產品質惡化，需重新評估是否換股操作。');
+      }
+      // 情境 C：009816 / 0050 大型權值重疊提醒（依持有狀態切換提醒內容）
+      else if (CORE_ETF_HEAVYWEIGHTS.includes(data.code) && totalScore >= 72) {
+        tagTitle = '基本面王者・大盤/科技風向球';
+        tagSubtitle = hasCost
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%）；基本面極強，但 009816/0050 已高度涵蓋，現有部位安心續抱、不再重複加碼。`
+          : '目前未持有。基本面與產業地位極強，但 009816 與 0050 已高度涵蓋，列為 B 級核心風向球觀察即可，不需重複追高單押。';
+        theme = 'indigo';
+        category = 'watch';
+        if (hasCost) {
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：基本面無虞可安心續抱，新增資金直接買進 009816 即可，不需重複加碼單一權值股。`);
+        } else {
+          actions.push('<strong>未持有（009816/0050 權值重疊提醒）</strong>：用來判斷大盤與科技熱度即可，直接透過 <strong>009816</strong> 參與成長更省心且分散風險。');
+        }
+        actions.push(`目前前瞻本益比約 <strong>${pe} 倍</strong>，若未來大盤出現非理性重挫且估值回落歷史低緣，再視個人衛星額度評估零股。`);
+        if (!hasCost) {
+          risks.push('重疊提醒：單押大型權值股會與 009816、安聯台灣科技基金形成高度科技曝險集中。');
+        }
+      }
+      // 情境 D：高波動循環成長型（如 8299 群聯）
+      else if (data.categoryKey === 'ic_mem' && l3 <= 16) {
+        tagTitle = '高波動循環型・僅作風向球不追高';
+        tagSubtitle = hasCost
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%），當期獲利動能強但具報價循環風險，建議採分批鎖利思維。`
+          : '目前未持有。當期營收與獲利動能強悍，但單價高且具報價循環見頂風險，列為產業風向球不追高。';
+        theme = 'amber';
+        category = 'watch';
+        if (hasCost) {
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：高波動循環股宜在利多強勢時分批鎖利，控管單一科技個股比例。`);
+        } else {
+          actions.push('<strong>未持有（列為 B 級風向球）</strong>：用來觀察 AI 儲存與記憶體景氣即可；若未來要用極小部位切入，務必等大盤回檔、前瞻本益比回落歷史低緣再評估。');
+        }
+        risks.push('一旦上游顆粒或產品報價出現反轉訊號，股價往往提前財報大幅修正。');
+      }
+      // 情境 E：錯殺價值成長型（如 6669 緯穎）
+      else if (l1 >= 25 && l3 >= 22 && l4 <= 14) {
+        tagTitle = hasCost ? '錯殺價值成長型・續抱等估值修復' : '錯殺價值成長型・底部觀察分批布局';
+        tagSubtitle = hasCost
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%），長期 ROE 與護城河極佳，不殺低，耐心等待新平台放量修復估值。`
+          : '目前未持有。基本面護城河極佳但短線受世代交替修正，前瞻本益比已具吸引力，可列為衛星觀察首選。';
+        theme = 'emerald';
+        category = 'action';
+        if (hasCost) {
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：屬於優質科技衛星底倉，<strong>不殺低、耐心續抱</strong>等待次世代機櫃放量回到成本區之上。`);
+          actions.push('科技攻擊火力已有 009816 與安聯科技基金支撐，現有部位抱牢即可、無需過度重壓。');
+        } else {
+          actions.push('<strong>未持有（衛星候選）</strong>：若衛星個股額度未滿（總資產 30% 以內），可在底部打底區分 2～3 批小額零股布局。');
+        }
+        risks.push('若次世代產品出貨時程大幅遞延，或毛利率出現結構性下滑，則估值修復邏輯失效。');
+      }
+      // 情境 F：穩健防禦備選型（如 3036 文曄、2385 群光、3702 大聯大）
+      else {
+        tagTitle = hasCost ? '穩健防禦衛星・高息保護安心續抱' : '穩健防禦備選・拉回低緣評估';
+        tagSubtitle = hasCost
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%），營運穩健且具高股息下檔保護，無需恐慌殺低。`
+          : '目前未持有。營運穩健且具備配息保護，可作為產業景氣對照組與拉回時的穩健衛星備選。';
+        theme = 'emerald';
+        category = 'watch';
+        if (hasCost) {
+          actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：具備基本面與高股息保護，無需急賣，等大盤回穩站上均價後再視整體衛星比重微調。`);
+        } else {
+          actions.push('<strong>未持有（觀察備選）</strong>：可作為產業對照組追蹤；若未來有衛星額度，可等大盤修正、前瞻本益比回落歷史低緣時小額評估。');
+        }
+        risks.push('防禦型個股在強勢多頭年爆發力通常不如市值型 ETF（009816），配置比例不宜過高。');
+      }
+
+      // 內建高單價 / 低流動性控管：僅在「未持有」準備評估買進時主動跳出門檻提醒；已持有時則提醒限價控管
+      if (!hasCost && price >= 500) {
+        risks.push(`高單價控管提醒（未持有）：目前股價達 ${price} 元，整張資金門檻高，建議交由 009816 打包持有或僅以零股小額參與。`);
+      }
+      if (data.liquidity === 'low') {
+        risks.push(hasCost
+          ? '低流動性控管提醒（已持有）：日均成交量偏低，未來分批調節時務必使用限價單避免滑價。'
+          : '低流動性控管提醒（未持有）：日均成交量偏低，買賣流動性較差，非必要建議避開或嚴格限價小額操作。');
+      }
+
+      return {
+        totalScore,
+        pnlPct,
+        hasCost,
+        cost,
+        tagTitle,
+        tagSubtitle,
+        theme,
+        category,
+        actions,
+        risks
+      };
+    }
+
+    // 即時更新右側儀表板 UI
+    function evaluateCurrent() {
+      const data = window._currentStock || TAIWAN_STOCK_DB['2330'];
+      const costInputVal = parseFloat(document.getElementById('in-cost').value);
+      const userCost = !isNaN(costInputVal) && costInputVal > 0 ? costInputVal : 0;
+      data.cost = userCost;
+
+      // 更新產業校準提示框
+      const calBox = document.getElementById('sector-calibration-box');
+      const cal = SECTOR_CALIBRATION[data.sector];
+      if (cal) {
+        calBox.classList.remove('hidden');
+        const colorMap = {
+          emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          amber: 'bg-amber-50 border-amber-200 text-amber-900',
+          sky: 'bg-sky-50 border-sky-200 text-sky-900',
+          indigo: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+          rose: 'bg-rose-50 border-rose-200 text-rose-900'
+        };
+        calBox.className = `rounded-xl p-3 text-xs border leading-relaxed ${colorMap[cal.type]}`;
+        calBox.textContent = cal.text;
+      } else {
+        calBox.classList.add('hidden');
+      }
+
+      const res = computePositioning(data, userCost);
+
+      // 更新頂部狀態列模式標籤（依據持有均價自動切換）
+      const activeModePill = document.getElementById('active-rule-pill');
+      if (activeModePill) {
+        if (res.hasCost) {
+          activeModePill.textContent = '模式：已持有部位診斷';
+          activeModePill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+        } else {
+          activeModePill.textContent = '模式：未持有觀察評估';
+          activeModePill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+      }
+
+      // 更新標題與損益／估值資訊
+      document.getElementById('res-code').textContent = data.code;
+      document.getElementById('res-name').textContent = data.name;
+      document.getElementById('res-sector-label').textContent = data.sector;
+
+      const peText = data.pe > 0 ? ` ｜ 前瞻本益比 ${data.pe} 倍` : '';
+      const holdingEl = document.getElementById('res-holding-info');
+      const statusPill = document.getElementById('res-status-pill');
+
+      if (data.price > 0 && res.hasCost) {
+        const pnlColor = res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600';
+        const sign = res.pnlPct >= 0 ? '+' : '';
+        holdingEl.innerHTML = `現價 ${data.price} 元${peText} ｜ 持有均價 ${res.cost} 元（<span class="${pnlColor} font-bold">${sign}${res.pnlPct.toFixed(2)}%</span>）`;
+        statusPill.textContent = `已持有（${sign}${res.pnlPct.toFixed(1)}%）`;
+        statusPill.className = res.pnlPct >= 0
+          ? 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+      } else {
+        holdingEl.innerHTML = `現價 ${data.price || '-'} 元${peText} ｜ <span class="text-slate-700 font-semibold">未持有（觀察中）</span>`;
+        statusPill.textContent = '未持有 · 觀察中';
+        statusPill.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-white/90 text-slate-700 border border-slate-200';
+      }
+
+      // 量化快取小字
+      const miniParts = [];
+      if (data.roe !== undefined && data.roe !== '') miniParts.push(`ROE ${data.roe}%`);
+      if (data.gm > 0) miniParts.push(`毛利 ${data.gm}%`);
+      if (data.yoy !== undefined && data.yoy !== '') miniParts.push(`營收 ${Number(data.yoy) >= 0 ? '+' : ''}${data.yoy}%`);
+      document.getElementById('res-metrics-mini').textContent = miniParts.join(' · ');
+
+      // 總分顏色
+      const scoreEl = document.getElementById('res-total-score');
+      scoreEl.textContent = res.totalScore;
+      const scoreColors = {
+        emerald: 'text-emerald-600',
+        indigo: 'text-indigo-600',
+        amber: 'text-amber-600',
+        rose: 'text-rose-600'
+      };
+      scoreEl.className = `text-3xl font-extrabold ${scoreColors[res.theme]}`;
+
+      // 定位結論卡片配色
+      const cardThemes = {
+        emerald: { box: 'bg-emerald-50/90 border-emerald-200', title: 'text-emerald-900', sub: 'text-emerald-800' },
+        indigo: { box: 'bg-indigo-50/90 border-indigo-200', title: 'text-indigo-900', sub: 'text-indigo-800' },
+        amber: { box: 'bg-amber-50/90 border-amber-200', title: 'text-amber-900', sub: 'text-amber-800' },
+        rose: { box: 'bg-rose-50/90 border-rose-200', title: 'text-rose-900', sub: 'text-rose-800' }
+      };
+      const t = cardThemes[res.theme];
+      document.getElementById('res-tag-card').className = `rounded-xl p-4 border ${t.box}`;
+      const titleEl = document.getElementById('res-tag-title');
+      titleEl.className = `text-base sm:text-lg font-extrabold ${t.title}`;
+      titleEl.textContent = res.tagTitle;
+      const subEl = document.getElementById('res-tag-subtitle');
+      subEl.className = `text-xs mt-1.5 leading-relaxed ${t.sub}`;
+      subEl.textContent = res.tagSubtitle;
+
+      // 更新四層漏斗視覺條（滿分 30 / 25 / 25 / 20）
+      updateBar('l1', data.l1, 30);
+      updateBar('l2', data.l2, 25);
+      updateBar('l3', data.l3, 25);
+      updateBar('l4', data.l4, 20);
+
+      // 更新操作指令
+      document.getElementById('res-actions').innerHTML = res.actions
+        .map(a => `<li class="flex items-start gap-2"><span class="text-indigo-500 font-bold mt-0.5">▸</span><span>${a}</span></li>`)
+        .join('');
+
+      // 更新失效條件
+      document.getElementById('res-risks').innerHTML = res.risks
+        .map(r => `<li>${r}</li>`)
+        .join('');
+    }
+
+    function updateBar(key, val, maxVal) {
+      const pct = Math.min(100, Math.round((val / maxVal) * 100));
+      const bar = document.getElementById(`bar-${key}`);
+      const label = document.getElementById(`bar-${key}-val`);
+      bar.style.width = `${pct}%`;
+      label.textContent = `${val} / ${maxVal}`;
+      if (pct >= 85) bar.className = 'bg-emerald-500 h-2.5 rounded-full transition-all duration-300';
+      else if (pct >= 70) bar.className = 'bg-indigo-500 h-2.5 rounded-full transition-all duration-300';
+      else if (pct >= 55) bar.className = 'bg-amber-500 h-2.5 rounded-full transition-all duration-300';
+      else bar.className = 'bg-rose-500 h-2.5 rounded-full transition-all duration-300';
+    }
+
+    // 加入或更新追蹤清單
+    function saveToWatchlist() {
+      const data = window._currentStock;
+      if (!data || !data.code) {
+        showToast('請先查詢一檔股票代號', true);
+        return;
+      }
+
+      const costVal = parseFloat(document.getElementById('in-cost').value);
+      const item = {
+        ...data,
+        cost: !isNaN(costVal) && costVal > 0 ? costVal : 0
+      };
+
+      const idx = watchlist.findIndex(s => s.code === item.code);
+      if (idx >= 0) {
+        watchlist[idx] = item;
+        showToast(`已更新 ${item.code} ${item.name}（持有均價：${item.cost > 0 ? item.cost + '元' : '未持有'}）`);
+      } else {
+        watchlist.unshift(item);
+        showToast(`已將 ${item.code} ${item.name} 加入追蹤清單`);
+      }
+      saveStorage();
+      renderWatchlist();
+    }
+
+    // 篩選控制
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      const activeBtn = document.getElementById(`filter-${filterKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'filter-btn px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white transition';
+      }
+      renderWatchlist();
+    }
+
+    // 渲染底部追蹤清單總表
+    function renderWatchlist() {
+      const tbody = document.getElementById('watchlist-tbody');
+      document.getElementById('count-all').textContent = watchlist.length;
+
+      const badgeStyles = {
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        amber: 'bg-amber-50 text-amber-700 border-amber-200',
+        rose: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      const rows = watchlist
+        .map(item => ({ item, res: computePositioning(item, item.cost) }))
+        .filter(({ res }) => currentFilter === 'all' || res.category === currentFilter);
+
+      if (rows.length === 0) {
+        const emptyHint = watchlist.length === 0
+          ? '目前追蹤清單為空（0 筆）。可從上方搜尋代號後按「＋ 加入追蹤清單」，或點右上角「📥 匯入還原 (.json)」匯入先前備份。'
+          : '目前篩選條件下無符合個股，請切換上方篩選標籤。';
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-xs text-slate-400">${emptyHint}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ item, res }) => {
+        const pnlText = res.hasCost
+          ? `<span class="${res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-semibold">${res.pnlPct >= 0 ? '+' : ''}${res.pnlPct.toFixed(1)}%</span>`
+          : `<span class="text-slate-400">未持有</span>`;
+
+        return `
+          <tr onclick="lookupStock('${item.code}', false)" class="hover:bg-slate-50/90 cursor-pointer transition">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="font-bold text-slate-900">${item.code} ${item.name}</div>
+              <div class="text-[11px] text-slate-400">${item.pe > 0 ? '本益比 ' + item.pe + '倍' : ''}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-600">
+              ${item.sector}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right text-xs">
+              <div class="font-semibold text-slate-800">${item.price ? item.price + ' 元' : '-'}</div>
+              <div>${item.cost > 0 ? '均 ' + item.cost + ' (' + pnlText + ')' : pnlText}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-center">
+              <span class="inline-block px-2 py-0.5 rounded-md font-extrabold text-xs bg-slate-100 text-slate-800">${res.totalScore}</span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-lg border text-xs font-bold ${badgeStyles[res.theme]}">
+                ${res.tagTitle}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 max-w-xs truncate" title="${item.catalystSummary || ''}">
+              ${item.catalystSummary || '-'}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-center" onclick="event.stopPropagation()">
+              <button onclick="deleteStock('${item.code}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 transition">
+                移除
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteStock(code) {
+      watchlist = watchlist.filter(item => item.code !== code);
+      saveStorage();
+      renderWatchlist();
+      showToast(`已從追蹤清單移除 ${code}`);
+    }
+
+    // 兩段式防呆確認：清空清單（完全清空為 0 筆，不再自動塞回預設股）
+    let _clearConfirmTimer = null;
+    function handleClearWatchlist() {
+      const btn = document.getElementById('btn-clear-list');
+      if (btn.dataset.confirming !== 'true') {
+        btn.dataset.confirming = 'true';
+        btn.textContent = '⚠️ 確定全部清空？(再按一次)';
+        btn.className = 'px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-600 text-white shadow-xs transition';
+        clearTimeout(_clearConfirmTimer);
+        _clearConfirmTimer = setTimeout(() => {
+          btn.dataset.confirming = 'false';
+          btn.textContent = '🗑️ 清空清單';
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 transition';
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(_clearConfirmTimer);
+      btn.dataset.confirming = 'false';
+      btn.textContent = '🗑️ 清空清單';
+      btn.className = 'px-3 py-1.5 text-xs font-medium rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 transition';
+
+      watchlist = [];
+      saveStorage();
+      renderWatchlist();
+      showToast('已清空全部追蹤清單（目前為 0 筆）');
+    }
+
+    // 兩段式防呆確認：手動載入預設範例股
+    let _sampleConfirmTimer = null;
+    function handleLoadSampleWatchlist() {
+      const btn = document.getElementById('btn-load-sample');
+      if (watchlist.length > 0 && btn.dataset.confirming !== 'true') {
+        btn.dataset.confirming = 'true';
+        btn.textContent = '⚠️ 確定覆蓋為範例股？(再按一次)';
+        btn.className = 'px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 text-white shadow-xs transition';
+        clearTimeout(_sampleConfirmTimer);
+        _sampleConfirmTimer = setTimeout(() => {
+          btn.dataset.confirming = 'false';
+          btn.textContent = '↺ 載入範例';
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 transition';
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(_sampleConfirmTimer);
+      btn.dataset.confirming = 'false';
+      btn.textContent = '↺ 載入範例';
+      btn.className = 'px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 transition';
+
+      watchlist = SAMPLE_WATCHLIST_CODES.map(c => ({ ...TAIWAN_STOCK_DB[c], cost: getSampleCost(c) }));
+      saveStorage();
+      renderWatchlist();
+      showToast('已載入預設範例追蹤清單');
+    }
+
+    // 匯出完整 JSON 備份（包含 watchlist 與 recentQueries）
+    function exportJSON() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const payload = {
+        app: 'four_layer_stock_evaluator',
+        version: '4.0',
+        exportedAt: new Date().toISOString(),
+        watchlist: watchlist,
+        recentQueries: recentSearches
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stock_watchlist_${todayStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已匯出備份檔 stock_watchlist_${todayStr}.json（共 ${watchlist.length} 筆）`);
+    }
+
+    // 觸發選擇本機 JSON 備份檔
+    function triggerImportJSON() {
+      const input = document.getElementById('import-json-input');
+      input.value = '';
+      input.click();
+    }
+
+    // 讀取並驗證本機 JSON 備份檔
+    function handleImportJSONFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const raw = JSON.parse(e.target.result);
+          let importedWatchlist = [];
+          let importedRecent = [];
+
+          if (Array.isArray(raw)) {
+            importedWatchlist = raw;
+          } else if (raw && typeof raw === 'object') {
+            if (Array.isArray(raw.watchlist)) importedWatchlist = raw.watchlist;
+            if (Array.isArray(raw.recentQueries)) importedRecent = raw.recentQueries;
+            else if (Array.isArray(raw.recentSearches)) importedRecent = raw.recentSearches;
+          }
+
+          // 基本結構過濾與補齊
+          const sanitizedList = importedWatchlist
+            .filter(item => item && item.code)
+            .map(item => {
+              const code = String(item.code).trim().toUpperCase();
+              const base = TAIWAN_STOCK_DB[code] || {};
+              return {
+                ...base,
+                ...item,
+                code,
+                name: item.name || base.name || `台股 ${code}`,
+                cost: Number(item.cost) || 0
+              };
+            });
+
+          const sanitizedRecent = importedRecent
+            .filter(r => r && r.code)
+            .map(r => ({
+              code: String(r.code).trim().toUpperCase(),
+              name: r.name || TAIWAN_STOCK_DB[String(r.code).trim().toUpperCase()]?.name || ''
+            }))
+            .slice(0, 5);
+
+          if (sanitizedList.length === 0 && sanitizedRecent.length === 0) {
+            showToast('備份檔內沒有有效的清單或查詢紀錄', true);
+            return;
+          }
+
+          pendingImportPayload = {
+            watchlist: sanitizedList,
+            recentQueries: sanitizedRecent
+          };
+
+          document.getElementById('import-preview-summary').textContent =
+            `檔案內含 ${sanitizedList.length} 檔追蹤清單、${sanitizedRecent.length} 筆近期查詢`;
+          document.getElementById('import-mode-modal').classList.remove('hidden');
+        } catch (err) {
+          showToast('JSON 格式解析失敗，請確認選擇正確的備份檔案', true);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function closeImportModal() {
+      pendingImportPayload = null;
+      document.getElementById('import-mode-modal').classList.add('hidden');
+    }
+
+    // 執行匯入還原（overwrite 覆蓋還原 / merge 合併匯入）
+    function confirmImportJSON(mode) {
+      if (!pendingImportPayload) return;
+
+      const { watchlist: inList, recentQueries: inRecent } = pendingImportPayload;
+
+      if (mode === 'overwrite') {
+        watchlist = inList;
+        if (inRecent.length > 0) {
+          recentSearches = inRecent.slice(0, 5);
+        }
+      } else {
+        // 合併匯入：同代號更新資料與持有均價，新代號補入前方
+        const mergedMap = new Map(watchlist.map(item => [item.code, item]));
+        inList.forEach(item => {
+          mergedMap.set(item.code, item);
+        });
+        watchlist = Array.from(mergedMap.values());
+
+        if (inRecent.length > 0) {
+          const combinedRecent = [...inRecent, ...recentSearches];
+          const seen = new Set();
+          recentSearches = combinedRecent.filter(r => {
+            if (seen.has(r.code)) return false;
+            seen.add(r.code);
+            return true;
+          }).slice(0, 5);
+        }
+      }
+
+      saveStorage();
+      saveRecentStorage();
+      renderRecentSearches();
+      renderWatchlist();
+
+      // 若目前畫面上顯示的股票在剛匯入的清單內，同步更新其持有均價與結論
+      const currentCode = window._currentStock?.code;
+      if (currentCode) {
+        const matched = watchlist.find(s => s.code === currentCode);
+        if (matched) {
+          window._currentStock = { ...matched };
+          populateReadonlyUI(window._currentStock);
+        }
+      }
+
+      const modeLabel = mode === 'overwrite' ? '覆蓋還原' : '合併匯入';
+      closeImportModal();
+      showToast(`已完成${modeLabel}（目前追蹤清單共 ${watchlist.length} 筆）`);
+    }
+
+    // 匯出 CSV
+    function exportCSV() {
+      const headers = ['代號', '名稱', '產業屬性', '目前股價', '前瞻本益比', '持有均價', '帳面損益(%)', '四層總分', '實戰定位結論', '催化劑摘要'];
+      const rows = watchlist.map(item => {
+        const res = computePositioning(item, item.cost);
+        return [
+          item.code,
+          item.name,
+          item.sector,
+          item.price || '',
+          item.pe || '',
+          item.cost || 0,
+          res.hasCost ? res.pnlPct.toFixed(2) + '%' : '未持有',
+          res.totalScore,
+          `"${res.tagTitle}"`,
+          `"${(item.catalystSummary || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '四層漏斗台股實戰定位追蹤清單.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 CSV 表格');
+    }
+  </script>
+</body>
+</html>
