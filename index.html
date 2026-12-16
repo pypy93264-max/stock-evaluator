@@ -440,21 +440,10 @@
             <p class="text-xs text-slate-500 mt-1">從看盤網站複製初篩名單貼上，或直接一鍵載入內建庫營收排行進行自動海選</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <a href="https://goodinfo.tw/tw/StockList.asp" target="_blank" rel="noopener noreferrer" title="進入後點選「熱門排行 → 單月營收年增率最高」"
-              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ Goodinfo 股票一覽
-            </a>
-            <a href="https://www.wantgoo.com/stock/ranking/monthly-revenue-yoy" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ 玩股網營收年增排行
-            </a>
-            <a href="https://mops.twse.com.tw/mops/web/t21sc04_ifrs" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ 公開資訊觀測站彙總表
-            </a>
-            <button onclick="loadScreenerSampleText()"
-              class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
-              ⚡ 一鍵載入內建庫營收排行快篩
+            <button id="btn-load-revenue-rank" onclick="loadScreenerSampleText()"
+              class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
+              <span>⚡ 一鍵載入營收排行</span>
+              <span id="screener-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             </button>
           </div>
         </div>
@@ -567,7 +556,7 @@
               <tbody id="screener-result-tbody" class="divide-y divide-slate-100 bg-white">
                 <tr>
                   <td colspan="6" class="px-4 py-10 text-center text-slate-400">
-                    尚未執行快篩。可點上方「⚡ 載入本月示範名單測試」體驗自動過濾效果。
+                    尚未執行快篩。可點上方「⚡ 一鍵載入營收排行」自動載入全市場主流候選池並過濾。
                   </td>
                 </tr>
               </tbody>
@@ -859,7 +848,7 @@
       // ======================== 台股核心個股資料庫 ========================
       '2330': {
         isETF: false, code: '2330', name: '台積電', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 2000, pe: 20.36, roe: 38.2, gm: 66.4, yoy: 63.5, ytdYoy: 48.2, liquidity: 'high',
+        price: 2000, pe: 20.36, roe: 38.2, gm: 66.4, yoy: 63.5, ytdYoy: 48.2, avgVol: 42800, liquidity: 'high',
         l1: 29, l1Tag: '高ROE高毛利', l1Desc: '近四季 ROE 38.2%、最新毛利率 66.4%，先進製程定價權與獲利品質居全球半導體之冠。',
         l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +63.5%、累計營收年增 +48.2%，AI 與 HPC 晶圓代工需求強勁。',
         l3: 23, l3Tag: '2nm/3nm放量強催化', l3Desc: '2奈米/3奈米先進製程放量與 AI 晶片需求強勁，CoWoS 先進封裝產能持續擴充。',
@@ -868,7 +857,7 @@
       },
       '6669': {
         isETF: false, code: '6669', name: '緯穎', sector: 'AI伺服器 ODM', categoryKey: 'odm',
-        price: 1395, pe: 13.2, roe: 29.4, gm: 10.8, yoy: 12.0, ytdYoy: 28.5, liquidity: 'high',
+        price: 1395, pe: 13.2, roe: 29.4, gm: 10.8, yoy: 12.0, ytdYoy: 28.5, avgVol: 3150, liquidity: 'high',
         l1: 27, l1Tag: '高ROE優等生', l1Desc: '純雲端資料中心 ODM 龍頭，近四季 ROE 29.4%、毛利率 10.8% 領先同業代工廠。',
         l2: 18, l2Tag: '短期過渡整理', l2Desc: '近月營收年增率 YoY +12.0%、累計年增 +28.5%，正處舊款與次世代 AI 機櫃產品世代交替過渡期。',
         l3: 23, l3Tag: '次世代機櫃預期差', l3Desc: '前瞻本益比已大幅修正，2027 年次世代 GPU 與 CSP 自研 ASIC 機櫃放量將帶來明顯估值修復空間。',
@@ -877,7 +866,7 @@
       },
       '8299': {
         isETF: false, code: '8299', name: '群聯', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
-        price: 520, pe: 12.5, roe: 18.8, gm: 34.2, yoy: 42.0, ytdYoy: 36.4, liquidity: 'high',
+        price: 520, pe: 12.5, roe: 18.8, gm: 34.2, yoy: 42.0, ytdYoy: 36.4, avgVol: 6840, liquidity: 'high',
         l1: 24, l1Tag: '高毛利控制晶片', l1Desc: '近四季 ROE 18.8%、毛利率 34.2%，企業級 SSD 與高階 NAND 控制晶片占比提升，非低階顆粒廠。',
         l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +42.0%、累計年增 +36.4%，AI 推論端帶動資料中心儲存需求大增。',
         l3: 15, l3Tag: '具報價循環轉折風險', l3Desc: '企業級 AI 儲存方案放量，但市場同時緊盯 NAND 顆粒報價何時見頂的循環反轉風險。',
@@ -886,7 +875,7 @@
       },
       '3036': {
         isETF: false, code: '3036', name: '文曄', sector: '電子通路', categoryKey: 'channel',
-        price: 115, pe: 12.8, roe: 12.4, gm: 4.6, yoy: 38.5, ytdYoy: 41.2, liquidity: 'high',
+        price: 115, pe: 12.8, roe: 12.4, gm: 4.6, yoy: 38.5, ytdYoy: 41.2, avgVol: 14200, liquidity: 'high',
         l1: 21, l1Tag: '通路結構優化', l1Desc: '近四季 ROE 12.4%、毛利率 4.6%（併購歐美高毛利通路商後結構顯著改善）。',
         l2: 23, l2Tag: '雙引擎穩健成長', l2Desc: '近月營收年增率 YoY +38.5%、累計年增 +41.2%，AI 伺服器零組件拉貨與歐美庫存回溫並進。',
         l3: 20, l3Tag: '併購綜效＋高息防禦', l3Desc: '跨國併購 Future Electronics 綜效持續發酵，兼具 AI 通路成長與穩定配息防禦力。',
@@ -895,7 +884,7 @@
       },
       '3702': {
         isETF: false, code: '3702', name: '大聯大', sector: '電子通路', categoryKey: 'channel',
-        price: 78.5, pe: 13.5, roe: 10.5, gm: 4.1, yoy: 15.2, ytdYoy: 14.8, liquidity: 'high',
+        price: 78.5, pe: 13.5, roe: 10.5, gm: 4.1, yoy: 15.2, ytdYoy: 14.8, avgVol: 8950, liquidity: 'high',
         l1: 20, l1Tag: '穩健通路龍頭', l1Desc: '近四季 ROE 10.5%、毛利率 4.1%，營運規模與代理線完整，獲利表現穩健。',
         l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +15.2%、累計年增 +14.8%，電子零組件庫存去化後穩步回升。',
         l3: 18, l3Tag: '防禦領息對照組', l3Desc: '股性較文曄牛皮防禦，適合做為觀察電子通路整體拉貨溫度的產業對照組。',
@@ -904,7 +893,7 @@
       },
       '2385': {
         isETF: false, code: '2385', name: '群光', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 94.9, pe: 11.2, roe: 21.5, gm: 20.4, yoy: 6.5, ytdYoy: 7.2, liquidity: 'high',
+        price: 94.9, pe: 11.2, roe: 21.5, gm: 20.4, yoy: 6.5, ytdYoy: 7.2, avgVol: 4120, liquidity: 'high',
         l1: 25, l1Tag: '高ROE穩健獲利', l1Desc: '近四季 ROE 21.5%、毛利率 20.4%，影像與鍵盤電源產品組合優化使獲利維持高檔。',
         l2: 17, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +6.5%、累計年增 +7.2%，AI PC 鍵盤與邊緣影像鏡頭穩步出貨。',
         l3: 19, l3Tag: 'AI邊緣＋高殖利率保護', l3Desc: '具備高股息率下檔保護，AI PC 換機潮與邊緣 AI 影像應用提供中長線支撐。',
@@ -913,7 +902,7 @@
       },
       '5871': {
         isETF: false, code: '5871', name: '中租-KY', sector: '租賃金融', categoryKey: 'finance',
-        price: 93.6, pe: 9.2, roe: 14.2, gm: 0, yoy: -3.5, ytdYoy: -2.1, liquidity: 'high',
+        price: 93.6, pe: 9.2, roe: 14.2, gm: 0, yoy: -3.5, ytdYoy: -2.1, avgVol: 11400, liquidity: 'high',
         l1: 16, l1Tag: '獲利受延滯率壓抑', l1Desc: '近四季 ROE 14.2%，但受中國與東協市場信用減損與延滯率升高影響，獲利動能受壓抑。',
         l2: 10, l2Tag: '衰退承壓調整中', l2Desc: '近月營收年增率 YoY -3.5%、累計年增 -2.1%，放款業務趨於審慎保守。',
         l3: 14, l3Tag: '降息循環＋資產品質修復', l3Desc: '隨降息循環資金成本逐步下降，靜待中國大陸延滯率見頂回落帶來估值修復。',
@@ -922,7 +911,7 @@
       },
       '2548': {
         isETF: false, code: '2548', name: '華固', sector: '營建資產', categoryKey: 'construction',
-        price: 98.9, pe: 11.5, roe: 15.0, gm: 30.2, yoy: 12.0, ytdYoy: 15.4, liquidity: 'high',
+        price: 98.9, pe: 11.5, roe: 15.0, gm: 30.2, yoy: 12.0, ytdYoy: 15.4, avgVol: 1850, liquidity: 'high',
         l1: 23, l1Tag: '優質營建獲利穩', l1Desc: '近四季 ROE 15.0%、毛利率 30.2%，品牌建商推案與獲利品質在營建股中名列前茅。',
         l2: 19, l2Tag: '交屋穩健入帳', l2Desc: '近月營收年增率 YoY +12.0%、累計年增 +15.4%，商辦與住宅建案依序完工入帳。',
         l3: 17, l3Tag: '高配息防禦', l3Desc: '未來兩年完工案源明確且配息大方，但營建族群仍受央行信用管制政策壓抑估值。',
@@ -931,7 +920,7 @@
       },
       '2542': {
         isETF: false, code: '2542', name: '興富發', sector: '營建資產', categoryKey: 'construction',
-        price: 39.4, pe: 9.8, roe: 13.5, gm: 28.5, yoy: 45.0, ytdYoy: 38.0, liquidity: 'high',
+        price: 39.4, pe: 9.8, roe: 13.5, gm: 28.5, yoy: 45.0, ytdYoy: 38.0, avgVol: 16200, liquidity: 'high',
         l1: 22, l1Tag: '交屋高峰獲利佳', l1Desc: '近四季 ROE 13.5%、毛利率 28.5%，大型建案集中完工入帳帶動本期獲利跳升。',
         l2: 22, l2Tag: '完工入帳高年增', l2Desc: '近月營收年增率 YoY +45.0%、累計年增 +38.0%（屬營建完工入帳高峰期）。',
         l3: 15, l3Tag: '一次性入帳＋政策逆風', l3Desc: '營建入帳具高度不連續性，且受房市信用管制影響，適合趁獲利波段鎖利。',
@@ -940,7 +929,7 @@
       },
       '9904': {
         isETF: false, code: '9904', name: '寶成', sector: '傳統製造', categoryKey: 'cyclical',
-        price: 24.55, pe: 8.5, roe: 9.2, gm: 24.8, yoy: 3.2, ytdYoy: 4.5, liquidity: 'high',
+        price: 24.55, pe: 8.5, roe: 9.2, gm: 24.8, yoy: 3.2, ytdYoy: 4.5, avgVol: 9400, liquidity: 'high',
         l1: 18, l1Tag: '傳統製鞋獲利平穩', l1Desc: '近四季 ROE 9.2%、毛利率 24.8%，製鞋本業回穩但整體資本報酬率偏低。',
         l2: 15, l2Tag: '低速緩步回溫', l2Desc: '近月營收年增率 YoY +3.2%、累計年增 +4.5%，品牌客戶庫存去化結束後僅溫和復甦。',
         l3: 13, l3Tag: '缺乏長線高成長催化劑', l3Desc: '受全球運動品牌訂單波動與東南亞人工成本上升限制，估值難以大幅擴張。',
@@ -949,7 +938,7 @@
       },
       '1102': {
         isETF: false, code: '1102', name: '亞泥', sector: '傳統製造', categoryKey: 'cyclical',
-        price: 32.0, pe: 11.2, roe: 6.8, gm: 14.5, yoy: -2.5, ytdYoy: -1.8, liquidity: 'high',
+        price: 32.0, pe: 11.2, roe: 6.8, gm: 14.5, yoy: -2.5, ytdYoy: -1.8, avgVol: 7800, liquidity: 'high',
         l1: 16, l1Tag: '景氣循環獲利偏低', l1Desc: '近四季 ROE 6.8%、毛利率 14.5%，中國水泥市場供過於求壓抑整體獲利表現。',
         l2: 11, l2Tag: '營收小幅衰退', l2Desc: '近月營收年增率 YoY -2.5%、累計年增 -1.8%，基礎建設需求平淡。',
         l3: 13, l3Tag: '高息防禦但成長受限', l3Desc: '雖有穩定配息與轉投資支撐，但傳統水泥產業缺乏結構性成長動能。',
@@ -958,7 +947,7 @@
       },
       '9938': {
         isETF: false, code: '9938', name: '百和', sector: '傳統製造', categoryKey: 'cyclical',
-        price: 30.4, pe: 14.5, roe: 9.8, gm: 34.5, yoy: 8.5, ytdYoy: 10.2, liquidity: 'high',
+        price: 30.4, pe: 14.5, roe: 9.8, gm: 34.5, yoy: 8.5, ytdYoy: 10.2, avgVol: 1420, liquidity: 'high',
         l1: 19, l1Tag: '毛利率回升但ROE偏低', l1Desc: '近四季 ROE 9.8%、毛利率 34.5%，高毛利織帶與針織經編緹花產品比重回升。',
         l2: 18, l2Tag: '溫和復甦成長', l2Desc: '近月營收年增率 YoY +8.5%、累計年增 +10.2%，運動鞋材客戶拉貨逐步回溫。',
         l3: 14, l3Tag: '鞋材景氣循環股', l3Desc: '營運高度連動全球運動品牌銷售週期，缺乏獨立於景氣之外的爆發催化劑。',
@@ -967,7 +956,7 @@
       },
       '2382': {
         isETF: false, code: '2382', name: '廣達', sector: 'AI伺服器 ODM', categoryKey: 'odm',
-        price: 295, pe: 16.5, roe: 28.0, gm: 8.2, yoy: 35.0, ytdYoy: 32.8, liquidity: 'high',
+        price: 295, pe: 16.5, roe: 28.0, gm: 8.2, yoy: 35.0, ytdYoy: 32.8, avgVol: 36500, liquidity: 'high',
         l1: 26, l1Tag: '高ROE代工龍頭', l1Desc: '近四季 ROE 28.0%、毛利率 8.2%，AI 伺服器高單價系統出貨帶動股東權益報酬率大躍進。',
         l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +35.0%、累計年增 +32.8%，北美雲端大廠 AI 機櫃持續放量。',
         l3: 21, l3Tag: 'AI算力核心指標', l3Desc: '受惠全球 CSP 擴大 AI 資本支出，與車用電子雙引擎支撐長線訂單能見度。',
@@ -976,7 +965,7 @@
       },
       '2357': {
         isETF: false, code: '2357', name: '華碩', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 610, pe: 13.8, roe: 15.2, gm: 15.6, yoy: 24.0, ytdYoy: 21.5, liquidity: 'high',
+        price: 610, pe: 13.8, roe: 15.2, gm: 15.6, yoy: 24.0, ytdYoy: 21.5, avgVol: 3420, liquidity: 'high',
         l1: 23, l1Tag: '獲利結構穩健', l1Desc: '近四季 ROE 15.2%、毛利率 15.6%，AI 伺服器與電競高階產品拉升整體毛利水準。',
         l2: 22, l2Tag: '營收強勁成長', l2Desc: '近月營收年增率 YoY +24.0%、累計年增 +21.5%，AI PC 與伺服器業務同步放量。',
         l3: 20, l3Tag: 'AI PC＋伺服器雙成長', l3Desc: '兼具 AI PC 換機潮題材與高股息殖利率保護，基本面能見度佳。',
@@ -985,7 +974,7 @@
       },
       '3711': {
         isETF: false, code: '3711', name: '日月光投控', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 168, pe: 15.6, roe: 11.5, gm: 16.5, yoy: 11.2, ytdYoy: 9.8, liquidity: 'high',
+        price: 168, pe: 15.6, roe: 11.5, gm: 16.5, yoy: 11.2, ytdYoy: 9.8, avgVol: 18900, liquidity: 'high',
         l1: 21, l1Tag: '封測龍頭獲利穩健', l1Desc: '近四季 ROE 11.5%、毛利率 16.5%，先進封裝比重提升帶動毛利率逐季改善。',
         l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +11.2%、累計年增 +9.8%，測試業務與先進封裝訂單成長最快。',
         l3: 22, l3Tag: 'CoWoS先進封裝外溢受惠', l3Desc: '承接台積電先進封裝外溢訂單與 AI 晶片測試需求，資本支出持續擴大。',
@@ -994,7 +983,7 @@
       },
       '2404': {
         isETF: false, code: '2404', name: '漢唐', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 430, pe: 13.5, roe: 32.0, gm: 14.2, yoy: 19.5, ytdYoy: 18.0, liquidity: 'high',
+        price: 430, pe: 13.5, roe: 32.0, gm: 14.2, yoy: 19.5, ytdYoy: 18.0, avgVol: 2450, liquidity: 'high',
         l1: 26, l1Tag: '超高ROE廠務龍頭', l1Desc: '近四季 ROE 32.0%、毛利率 14.2%，無塵室統包工程獲利效率與配息率極高。',
         l2: 21, l2Tag: '營收穩健加速', l2Desc: '近月營收年增率 YoY +19.5%、累計年增 +18.0%，海內外晶圓廠建廠工程持續認列。',
         l3: 21, l3Tag: '晶圓廠擴產能見度高', l3Desc: '受惠大客戶海內外先進製程與先進封裝廠務擴建，在手訂單維持歷史高檔。',
@@ -1003,7 +992,7 @@
       },
       '3293': {
         isETF: false, code: '3293', name: '鈊象', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
-        price: 890, pe: 18.5, roe: 52.0, gm: 96.5, yoy: 26.8, ytdYoy: 28.4, liquidity: 'high',
+        price: 890, pe: 18.5, roe: 52.0, gm: 96.5, yoy: 26.8, ytdYoy: 28.4, avgVol: 2180, liquidity: 'high',
         l1: 30, l1Tag: '滿分級超高毛利ROE', l1Desc: '近四季 ROE 52.0%、毛利率 96.5%，線上博弈與遊戲授權商業模式現金流極度強悍。',
         l2: 23, l2Tag: '高速成長延續', l2Desc: '近月營收年增率 YoY +26.8%、累計年增 +28.4%，東南亞與歐美授權市場持續擴張。',
         l3: 17, l3Tag: '授權擴張但受政策敏感', l3Desc: '海外線上博弈授權滲透率續升，但單一產業且對各國博弈法規與匯率較敏感。',
@@ -1012,7 +1001,7 @@
       },
       '4766': {
         isETF: false, code: '4766', name: '南寶', sector: '傳統製造', categoryKey: 'cyclical',
-        price: 215, pe: 11.8, roe: 19.5, gm: 31.8, yoy: 9.2, ytdYoy: 10.5, liquidity: 'mid',
+        price: 215, pe: 11.8, roe: 19.5, gm: 31.8, yoy: 9.2, ytdYoy: 10.5, avgVol: 480, liquidity: 'mid',
         l1: 24, l1Tag: '高ROE特化轉型股', l1Desc: '近四季 ROE 19.5%、毛利率 31.8%，鞋用接著劑龍頭獲利體質優於一般傳統化工股。',
         l2: 18, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +9.2%、累計年增 +10.5%，接著劑本業穩健復甦。',
         l3: 18, l3Tag: '半導體用膠轉型題材', l3Desc: '積極切入半導體先進封裝與電子特化用膠，但現階段半導體營收比重仍在逐步放量期。',
@@ -1021,7 +1010,7 @@
       },
       '2881': {
         isETF: false, code: '2881', name: '富邦金', sector: '租賃金融', categoryKey: 'finance',
-        price: 88.5, pe: 10.2, roe: 14.8, gm: 0, yoy: 25.0, ytdYoy: 28.0, liquidity: 'high',
+        price: 88.5, pe: 10.2, roe: 14.8, gm: 0, yoy: 25.0, ytdYoy: 28.0, avgVol: 26400, liquidity: 'high',
         l1: 24, l1Tag: '金控獲利王體質佳', l1Desc: '近四季 ROE 14.8%，壽險投資收益與銀行本業雙強，穩居台灣金控獲利龍頭。',
         l2: 22, l2Tag: '獲利動能強勁', l2Desc: '近月營收/自結獲利年增率 YoY +25.0%，資本市場多頭帶動財富管理與投資收益大增。',
         l3: 20, l3Tag: '高配息預期＋ETF重疊', l3Desc: '明年股利配發能力佳，但已透過 009816、00919 與 00878 高度間接持有。',
@@ -1030,7 +1019,7 @@
       },
       '2890': {
         isETF: false, code: '2890', name: '永豐金', sector: '租賃金融', categoryKey: 'finance',
-        price: 23.8, pe: 12.5, roe: 11.5, gm: 0, yoy: 14.2, ytdYoy: 15.6, liquidity: 'high',
+        price: 23.8, pe: 12.5, roe: 11.5, gm: 0, yoy: 14.2, ytdYoy: 15.6, avgVol: 21500, liquidity: 'high',
         l1: 22, l1Tag: '銀行證券雙引擎穩健', l1Desc: '近四季 ROE 11.5%，銀行利差穩健加上證券經紀與財管手續費成長，資產品質優良。',
         l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +14.2%、累計年增 +15.6%，獲利表現穩健。',
         l3: 19, l3Tag: '穩定配息＋ETF涵蓋', l3Desc: '配息政策穩定且併購效益顯現，已納入多檔高股息 ETF 成分股。',
@@ -1039,7 +1028,7 @@
       },
       '5880': {
         isETF: false, code: '5880', name: '合庫金', sector: '租賃金融', categoryKey: 'finance',
-        price: 25.35, pe: 17.5, roe: 7.8, gm: 0, yoy: 6.2, ytdYoy: 5.8, liquidity: 'high',
+        price: 25.35, pe: 17.5, roe: 7.8, gm: 0, yoy: 6.2, ytdYoy: 5.8, avgVol: 14800, liquidity: 'high',
         l1: 19, l1Tag: '官股金控防禦穩健', l1Desc: '近四季 ROE 7.8%，官股金控放款體質穩健，波動度低。',
         l2: 16, l2Tag: '溫和緩步成長', l2Desc: '近月營收年增率 YoY +6.2%、累計年增 +5.8%，核心利息與手續費收入平穩。',
         l3: 18, l3Tag: '官股防禦領息底倉', l3Desc: '具備官股金控穩定配股配息特性，適合當作長期領息防禦底倉。',
@@ -1048,7 +1037,7 @@
       },
       '2379': {
         isETF: false, code: '2379', name: '瑞昱', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
-        price: 495, pe: 15.8, roe: 19.5, gm: 50.2, yoy: 14.5, ytdYoy: 16.2, liquidity: 'high',
+        price: 495, pe: 15.8, roe: 19.5, gm: 50.2, yoy: 14.5, ytdYoy: 16.2, avgVol: 3280, liquidity: 'high',
         l1: 25, l1Tag: '高毛利網通IC龍頭', l1Desc: '近四季 ROE 19.5%、毛利率 50.2%，產品組合優化使毛利率穩居 50% 大關之上。',
         l2: 20, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +14.5%、累計年增 +16.2%，Wi-Fi 7 與車用乙太網路逐步放量。',
         l3: 20, l3Tag: 'Wi-Fi 7規格升級催化', l3Desc: '受惠 AI PC 與路由器 Wi-Fi 7 滲透率提升，帶動單價與毛利同步向上。',
@@ -1057,7 +1046,7 @@
       },
       '3034': {
         isETF: false, code: '3034', name: '聯詠', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
-        price: 505, pe: 14.2, roe: 31.0, gm: 40.5, yoy: 5.8, ytdYoy: 6.4, liquidity: 'high',
+        price: 505, pe: 14.2, roe: 31.0, gm: 40.5, yoy: 5.8, ytdYoy: 6.4, avgVol: 3960, liquidity: 'high',
         l1: 27, l1Tag: '高ROE高配息IC設計', l1Desc: '近四季 ROE 31.0%、毛利率 40.5%，高階 OLED 驅動晶片與 ASIC 貢獻高股東回報。',
         l2: 17, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +5.8%、累計年增 +6.4%，消費性電子需求平穩回溫。',
         l3: 19, l3Tag: 'OLED滲透＋高股息保護', l3Desc: '邊緣 AI 裝置與高階 OLED 面板滲透率提升，且歷年配息率高具殖利率保護。',
@@ -1066,7 +1055,7 @@
       },
       '2303': {
         isETF: false, code: '2303', name: '聯電', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 46.5, pe: 11.8, roe: 13.2, gm: 33.5, yoy: 4.2, ytdYoy: 3.8, liquidity: 'high',
+        price: 46.5, pe: 11.8, roe: 13.2, gm: 33.5, yoy: 4.2, ytdYoy: 3.8, avgVol: 58400, liquidity: 'high',
         l1: 22, l1Tag: '成熟製程穩健獲利', l1Desc: '近四季 ROE 13.2%、毛利率 33.5%，特殊製程與 22/28 奈米產能利用率維持穩健。',
         l2: 16, l2Tag: '低速平穩成長', l2Desc: '近月營收年增率 YoY +4.2%、累計年增 +3.8%，成熟製程復甦步調較溫和。',
         l3: 17, l3Tag: '高息防禦但受同業競爭', l3Desc: '具備高股息率下檔保護，但成熟製程仍面臨中國同業擴產價格競爭壓力。',
@@ -1075,7 +1064,7 @@
       },
       '2327': {
         isETF: false, code: '2327', name: '國巨*', sector: '電子通路', categoryKey: 'channel',
-        price: 545, pe: 13.2, roe: 15.8, gm: 35.0, yoy: 12.8, ytdYoy: 13.5, liquidity: 'high',
+        price: 545, pe: 13.2, roe: 15.8, gm: 35.0, yoy: 12.8, ytdYoy: 13.5, avgVol: 2640, liquidity: 'high',
         l1: 24, l1Tag: '高毛利利基型被動元件', l1Desc: '近四季 ROE 15.8%、毛利率 35.0%，高階鉭質電容與感測器占比逾七成，擺脫低階削價競爭。',
         l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +12.8%、累計年增 +13.5%，AI 伺服器高階被動元件用量倍增。',
         l3: 20, l3Tag: 'AI伺服器用量倍增催化', l3Desc: 'AI 伺服器對高容值 MLCC 與鉭電容需求大增，帶動產品組合持續升級。',
@@ -1084,7 +1073,7 @@
       },
       '3596': {
         isETF: false, code: '3596', name: '智易', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
-        price: 165, pe: 12.4, roe: 18.2, gm: 15.1, yoy: 9.5, ytdYoy: 8.8, liquidity: 'high',
+        price: 165, pe: 12.4, roe: 18.2, gm: 15.1, yoy: 9.5, ytdYoy: 8.8, avgVol: 2890, liquidity: 'high',
         l1: 23, l1Tag: '網通模範生獲利穩', l1Desc: '近四季 ROE 18.2%、毛利率 15.1%，營運效率與庫存控管在網通廠中表現優異。',
         l2: 18, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +9.5%、累計年增 +8.8%，歐美電信寬頻與 5G FWA 訂單回溫。',
         l3: 19, l3Tag: 'Wi-Fi 7＋5G FWA升級', l3Desc: '受惠歐美電信商基礎建設升級與新興市場寬頻普及，獲利維持穩健增長。',
@@ -1093,7 +1082,7 @@
       },
       '6206': {
         isETF: false, code: '6206', name: '飛捷', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
-        price: 92.0, pe: 12.0, roe: 17.5, gm: 36.8, yoy: 11.0, ytdYoy: 12.4, liquidity: 'mid',
+        price: 92.0, pe: 12.0, roe: 17.5, gm: 36.8, yoy: 11.0, ytdYoy: 12.4, avgVol: 720, liquidity: 'mid',
         l1: 24, l1Tag: '高毛利POS與Edge AI', l1Desc: '近四季 ROE 17.5%、毛利率 36.8%，軟硬體整合方案拉升整體毛利率表現。',
         l2: 19, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +11.0%、累計年增 +12.4%，歐美零售與餐飲自動化需求回升。',
         l3: 19, l3Tag: 'Edge AI零售落地＋高息', l3Desc: '旗下 Berry AI 切入速食餐飲影像辨識，兼具 Edge AI 題材與高配息保護。',
@@ -1102,7 +1091,7 @@
       },
       '6214': {
         isETF: false, code: '6214', name: '精誠', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
-        price: 124, pe: 15.5, roe: 13.5, gm: 22.8, yoy: 8.8, ytdYoy: 9.5, liquidity: 'high',
+        price: 124, pe: 15.5, roe: 13.5, gm: 22.8, yoy: 8.8, ytdYoy: 9.5, avgVol: 1950, liquidity: 'high',
         l1: 22, l1Tag: '資服龍頭獲利穩健', l1Desc: '近四季 ROE 13.5%、毛利率 22.8%，企業軟體授權與雲端維運經常性收入占比高。',
         l2: 18, l2Tag: '溫和穩健成長', l2Desc: '近月營收年增率 YoY +8.8%、累計年增 +9.5%，受惠企業數位轉型與資安合規需求。',
         l3: 19, l3Tag: '企業AI導入與資安剛需', l3Desc: '協助台灣大型企業導入生成式 AI 與雲端資安架構，具備長期剛性需求。',
@@ -1111,7 +1100,7 @@
       },
       '5483': {
         isETF: false, code: '5483', name: '中美晶', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
-        price: 148, pe: 12.2, roe: 14.0, gm: 31.0, yoy: 4.5, ytdYoy: 3.2, liquidity: 'high',
+        price: 148, pe: 12.2, roe: 14.0, gm: 31.0, yoy: 4.5, ytdYoy: 3.2, avgVol: 6150, liquidity: 'high',
         l1: 22, l1Tag: '母以子貴獲利穩健', l1Desc: '近四季 ROE 14.0%、毛利率 31.0%，主要獲利來自轉投資環球晶。',
         l2: 16, l2Tag: '低速打底回溫', l2Desc: '近月營收 YoY +4.5%、累計 +3.2%，矽晶圓庫存去化接近尾聲。',
         l3: 18, l3Tag: '矽晶圓落底＋高息保護', l3Desc: '12 吋先進製程矽晶圓需求回升，高配息提供下檔殖利率支撐。',
@@ -1120,12 +1109,148 @@
       },
       '8454': {
         isETF: false, code: '8454', name: '富邦媒', sector: '電子商務 / 內需消費', categoryKey: 'consumer',
-        price: 196.5, pe: 18.73, roe: 28.5, gm: 9.6, yoy: 2.1, ytdYoy: 2.4, liquidity: 'high',
+        price: 196.5, pe: 18.73, roe: 28.5, gm: 9.6, yoy: 2.1, ytdYoy: 2.4, avgVol: 1380, liquidity: 'high',
         l1: 24, l1Tag: '高ROE電商龍頭', l1Desc: '近四季 ROE 28.5%、毛利率 9.6%，台灣 B2C 電商市占龍頭且現金流穩健。',
         l2: 14, l2Tag: '內需成長放緩', l2Desc: '近月營收 YoY +2.1%、累計 +2.4%，受疫後高基期與跨境電商補貼競爭壓抑增速。',
         l3: 15, l3Tag: '跨境競爭壓抑估值', l3Desc: 'RMN 零售媒體廣告與物流自動化支撐獲利，但酷澎等對手補貼戰限制估值擴張。',
         l4: 11, l4Tag: '長線修正打底中', l4Desc: '中長期均線下彎修正，處於估值消化與打底整理階段。',
         catalystSummary: '台灣 B2C 電商龍頭、ROE 佳但受跨境電商競爭壓抑成長，列為內需消費觀察指標'
+      },
+      // ======================== 全市場擴充海選池（跨產業上市櫃代表股） ========================
+      '3017': {
+        isETF: false, code: '3017', name: '奇鋐', sector: 'AI伺服器 ODM', categoryKey: 'odm',
+        price: 685, pe: 21.5, roe: 26.8, gm: 23.4, yoy: 41.2, ytdYoy: 37.6, avgVol: 9420, liquidity: 'high',
+        l1: 27, l1Tag: 'AI液冷散熱龍頭', l1Desc: '近四季 ROE 26.8%、毛利率 23.4%，AI 伺服器水冷板與風扇模組市占領先。',
+        l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收 YoY +41.2%、累計 +37.6%，GB200/GB300 液冷散熱零組件放量推升營收。',
+        l3: 22, l3Tag: '水冷滲透率倍增催化', l3Desc: '新一代高瓦數 AI 晶片全面導入液冷方案，單櫃散熱產值大幅提升。',
+        l4: 17, l4Tag: '多頭均線穩健整理', l4Desc: '法人籌碼集中度高，日均成交量近萬張流動性極佳。',
+        catalystSummary: 'AI 伺服器液冷散熱領頭羊，營收與毛利率雙升，為散熱族群核心風向球'
+      },
+      '3324': {
+        isETF: false, code: '3324', name: '雙鴻', sector: 'AI伺服器 ODM', categoryKey: 'odm',
+        price: 640, pe: 20.8, roe: 23.5, gm: 26.2, yoy: 34.8, ytdYoy: 31.2, avgVol: 5830, liquidity: 'high',
+        l1: 26, l1Tag: '高毛利水冷解決方案', l1Desc: '近四季 ROE 23.5%、毛利率 26.2%，水冷板與分歧管出貨比重拉升帶動毛利率創高。',
+        l2: 23, l2Tag: '高速成長延續', l2Desc: '近月營收 YoY +34.8%、累計 +31.2%，北美雲端客戶水冷訂單持續放量。',
+        l3: 21, l3Tag: 'AI液冷滲透率擴張', l3Desc: '受惠 AI 伺服器高功耗散熱剛需，產品結構從氣冷全面轉向高毛利水冷。',
+        l4: 16, l4Tag: '高檔區間震盪整理', l4Desc: '股價波動較大但量能充沛，適合追蹤水冷散熱擴散效應。',
+        catalystSummary: '水冷散熱模組放量推升毛利率，與奇鋐並列 AI 散熱雙指標'
+      },
+      '2308': {
+        isETF: false, code: '2308', name: '台達電', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 398, pe: 24.5, roe: 18.4, gm: 32.1, yoy: 16.8, ytdYoy: 14.5, avgVol: 11250, liquidity: 'high',
+        l1: 25, l1Tag: 'AI電源＋液冷雙引擎', l1Desc: '近四季 ROE 18.4%、毛利率 32.1%，高瓦數 AI 伺服器電源供應器全球市占過半。',
+        l2: 21, l2Tag: '營收穩健加速', l2Desc: '近月營收 YoY +16.8%、累計 +14.5%，資料中心電源與被動元件業務雙雙走強。',
+        l3: 22, l3Tag: 'AI電力架構升級催化', l3Desc: '受惠 AI 資料中心高壓直流電源與液冷系統整合方案需求，長線護城河深厚。',
+        l4: 17, l4Tag: '多頭均線穩健墊高', l4Desc: '已納入 009816 與 0050 核心權值成分股，籌碼穩定。',
+        catalystSummary: 'AI 資料中心電源與熱管理龍頭，已涵蓋於 009816/0050，作電力基礎建設風向球'
+      },
+      '2317': {
+        isETF: false, code: '2317', name: '鴻海', sector: 'AI伺服器 ODM', categoryKey: 'odm',
+        price: 188, pe: 14.6, roe: 11.8, gm: 6.3, yoy: 21.4, ytdYoy: 19.2, avgVol: 64200, liquidity: 'high',
+        l1: 22, l1Tag: '全球AI機櫃製造霸主', l1Desc: '近四季 ROE 11.8%、毛利率 6.3%，垂直整合優勢使 AI 伺服器整機櫃市占居冠。',
+        l2: 22, l2Tag: '營收強勁成長', l2Desc: '近月營收 YoY +21.4%、累計 +19.2%，雲端網路產品營收比重正式超越消費智能產品。',
+        l3: 21, l3Tag: 'GB系列整機櫃放量', l3Desc: '受惠北美四大 CSP 擴大 AI 伺服器採購，且 009816/0050 已高度配置。',
+        l4: 16, l4Tag: '成交量冠絕權值股', l4Desc: '日均成交量逾 6 萬張，籌碼與流動性頂尖。',
+        catalystSummary: '全球 AI 機櫃組裝霸主，已納入 009816/0050 前三大權值，作科技製造風向球'
+      },
+      '2454': {
+        isETF: false, code: '2454', name: '聯發科', sector: 'IC設計 / 記憶體', categoryKey: 'ic_mem',
+        price: 1320, pe: 18.2, roe: 25.4, gm: 48.5, yoy: 18.9, ytdYoy: 22.1, avgVol: 6480, liquidity: 'high',
+        l1: 27, l1Tag: '高ROE旗艦IC設計', l1Desc: '近四季 ROE 25.4%、毛利率 48.5%，旗艦手機晶片市占與雲端 ASIC 業務雙雙成長。',
+        l2: 21, l2Tag: '營收穩健加速', l2Desc: '近月營收 YoY +18.9%、累計 +22.1%，旗艦天璣晶片與資料中心 ASIC 貢獻顯著。',
+        l3: 22, l3Tag: '雲端ASIC＋邊緣AI雙引擎', l3Desc: '切入北美 CSP 自研 AI ASIC 晶片設計，並已涵蓋於 009816/0050 核心成分股。',
+        l4: 16, l4Tag: '高價權值均線整理', l4Desc: '已透過 009816 與 0050 高度參與，無需重複單押高價股。',
+        catalystSummary: '台灣 IC 設計龍頭，旗艦晶片與資料中心 ASIC 雙引擎，已納入 009816/0050'
+      },
+      '1513': {
+        isETF: false, code: '1513', name: '中興電', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 162, pe: 18.4, roe: 20.5, gm: 29.8, yoy: 17.5, ytdYoy: 16.2, avgVol: 8750, liquidity: 'high',
+        l1: 25, l1Tag: '高ROE重電GIS龍頭', l1Desc: '近四季 ROE 20.5%、毛利率 29.8%，台灣高壓 GIS 氣體絕緣開關市占逾七成。',
+        l2: 20, l2Tag: '營收穩健加速', l2Desc: '近月營收 YoY +17.5%、累計 +16.2%，台電強韌電網計畫與 AI 資料中心用電需求帶動出貨。',
+        l3: 21, l3Tag: '在手訂單能見度達三年', l3Desc: '受惠台電強韌電網計畫及海外變壓器外銷需求，在手訂單維持高檔。',
+        l4: 16, l4Tag: '均線之上量能充沛', l4Desc: '日均成交量近 9,000 張，籌碼與基本面能見度俱佳。',
+        catalystSummary: '台電強韌電網與 AI 電力基礎建設受惠股，GIS 開關市占領先、在手訂單能見度高'
+      },
+      '1519': {
+        isETF: false, code: '1519', name: '華城', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 615, pe: 26.5, roe: 34.2, gm: 35.4, yoy: 36.4, ytdYoy: 39.8, avgVol: 6120, liquidity: 'high',
+        l1: 28, l1Tag: '超高ROE變壓器外銷王', l1Desc: '近四季 ROE 34.2%、毛利率 35.4%，北美電力變壓器外銷占比大增推升毛利率跳升。',
+        l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收 YoY +36.4%、累計 +39.8%，受惠美國資料中心與電網汰舊換新缺貨潮。',
+        l3: 21, l3Tag: '北美AI電力缺口催化', l3Desc: '美國大型電力變壓器交期長達數年，外銷高毛利訂單持續認列。',
+        l4: 15, l4Tag: '高單價區間震盪', l4Desc: '股價波動幅度較大，單價逾 600 元需留意部位控管。',
+        catalystSummary: '北美電網升級與 AI 電力缺口最大受惠者，獲利爆發力強但波動劇烈'
+      },
+      '3081': {
+        isETF: false, code: '3081', name: '聯亞', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 385, pe: 38.0, roe: 14.2, gm: 34.5, yoy: 54.0, ytdYoy: 46.5, avgVol: 5420, liquidity: 'high',
+        l1: 22, l1Tag: '矽光子磊晶片核心廠', l1Desc: '近四季 ROE 14.2%、毛利率 34.5%，高速光通訊 CW Laser 磊晶片出貨帶動毛利率回升。',
+        l2: 24, l2Tag: '營收大幅轉強', l2Desc: '近月營收 YoY +54.0%、累計 +46.5%，北美資料中心 800G/1.6T 光收發模組需求大增。',
+        l3: 21, l3Tag: '矽光子與CPO長線題材', l3Desc: '受惠 AI 算力叢集高速光傳輸升級，惟前瞻本益比偏高需留意估值波動。',
+        l4: 16, l4Tag: '量能活絡波段強勢', l4Desc: '日均成交量逾 5,000 張，屬於光通訊族群高彈性指標。',
+        catalystSummary: '資料中心 800G/1.6T 矽光子磊晶片放量，營收年增幅亮眼但估值偏高'
+      },
+      '3450': {
+        isETF: false, code: '3450', name: '聯鈞', sector: '半導體 / AI供應鏈', categoryKey: 'tech',
+        price: 248, pe: 24.0, roe: 16.5, gm: 26.8, yoy: 48.2, ytdYoy: 44.0, avgVol: 19800, liquidity: 'high',
+        l1: 23, l1Tag: '光通訊封測獲利翻揚', l1Desc: '近四季 ROE 16.5%、毛利率 26.8%，AOC 主動式光纜與雷射二極體封測產能滿載。',
+        l2: 24, l2Tag: '高速成長延續', l2Desc: '近月營收 YoY +48.2%、累計 +44.0%，北美雲端客戶高速光通訊模組拉貨暢旺。',
+        l3: 21, l3Tag: 'AI資料中心高速傳輸', l3Desc: 'AI 伺服器機櫃間高速光傳輸需求爆發，帶動營收與獲利同步創高。',
+        l4: 17, l4Tag: '成交量活絡均線多頭', l4Desc: '日均成交量近 2 萬張，流動性充足。',
+        catalystSummary: 'AI 資料中心光通訊封測需求強勁，營收高成長且流動性佳'
+      },
+      '2603': {
+        isETF: false, code: '2603', name: '長榮', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 218, pe: 6.2, roe: 24.5, gm: 32.0, yoy: 31.5, ytdYoy: 35.0, avgVol: 24600, liquidity: 'high',
+        l1: 24, l1Tag: '航運龍頭現金流充沛', l1Desc: '近四季 ROE 24.5%、毛利率 32.0%，船隊規模與低成本優勢使獲利遠勝同業。',
+        l2: 22, l2Tag: '運價支撐高年增', l2Desc: '近月營收 YoY +31.5%、累計 +35.0%，受惠航線繞行與運價維持高檔。',
+        l3: 14, l3Tag: '典型景氣循環運價風險', l3Desc: '航運業具高度運價週期波動特性，與降低景氣循環股比重主軸不符。',
+        l4: 16, l4Tag: '高股息ETF重要成分股', l4Desc: '已納入 00919 與 0056 成分股，透過 ETF 間接參與高股息即可。',
+        catalystSummary: '貨櫃航運龍頭獲利與配息佳，但屬強景氣循環股，透過 00919/0056 間接持有即可'
+      },
+      '2002': {
+        isETF: false, code: '2002', name: '中鋼', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 21.8, pe: 32.0, roe: 2.4, gm: 5.8, yoy: -4.2, ytdYoy: -3.1, avgVol: 22400, liquidity: 'high',
+        l1: 12, l1Tag: '鋼鐵景氣低迷ROE偏低', l1Desc: '近四季 ROE 2.4%、毛利率 5.8%，受全球鋼市供過於求與盤價疲軟壓抑。',
+        l2: 10, l2Tag: '營收衰退承壓', l2Desc: '近月營收 YoY -4.2%、累計 -3.1%，下游客戶拉貨動能保守。',
+        l3: 11, l3Tag: '缺乏成長催化劑', l3Desc: '傳統鋼鐵循環股受總體經濟與原物料報價牽動，不符合成長配置主軸。',
+        l4: 11, l4Tag: '長線均線下彎整理', l4Desc: '股價長期於低檔區間整理，建議略過不建倉。',
+        catalystSummary: '傳統鋼鐵景氣循環股，ROE 與營收動能偏弱，直接略過不建倉'
+      },
+      '1301': {
+        isETF: false, code: '1301', name: '台塑', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 38.5, pe: 45.0, roe: 1.5, gm: 4.2, yoy: -6.8, ytdYoy: -5.4, avgVol: 19300, liquidity: 'high',
+        l1: 11, l1Tag: '石化產能過剩獲利低迷', l1Desc: '近四季 ROE 1.5%、毛利率 4.2%，受中國石化新產能開出影響利差持續受壓。',
+        l2: 9, l2Tag: '營收持續衰退', l2Desc: '近月營收 YoY -6.8%、累計 -5.4%，基本面尚未出現明確反轉訊號。',
+        l3: 10, l3Tag: '結構性產業逆風', l3Desc: '石化產業面臨長期結構調整，不符合汰弱留強選股邏輯。',
+        l4: 9, l4Tag: '空頭弱勢整理', l4Desc: '中長期均線空頭排列，切忌因股價跌深而盲目接刀。',
+        catalystSummary: '石化循環逆風股，基本面與均線同步偏弱，直接排除不考慮'
+      },
+      '6446': {
+        isETF: false, code: '6446', name: '藥華藥', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 635, pe: 29.0, roe: 16.8, gm: 88.2, yoy: 68.5, ytdYoy: 72.0, avgVol: 2740, liquidity: 'high',
+        l1: 25, l1Tag: '超高毛利新藥商業化', l1Desc: '近四季 ROE 16.8%、毛利率 88.2%，真性紅血球增多症新藥全球銷售放量帶動轉盈大增。',
+        l2: 25, l2Tag: '營收爆發式成長', l2Desc: '近月營收 YoY +68.5%、累計 +72.0%，美國與日本市場滲透率持續攀升。',
+        l3: 19, l3Tag: '新適應症擴張但具生技波動', l3Desc: '血小板增多症新適應症臨床進度推進，惟生技新藥股受藥證審查與單一產品集中度影響波動較大。',
+        l4: 16, l4Tag: '均線之上量能穩健', l4Desc: '日均成交量逾 2,700 張，為台灣生技新藥營收成長代表。',
+        catalystSummary: '新藥全球商業化放量、營收與毛利率極高，惟單價高且屬生技產業波動較大'
+      },
+      '6547': {
+        isETF: false, code: '6547', name: '高端疫苗', sector: '軟體 / 網通 / 其他', categoryKey: 'other',
+        price: 46.2, pe: 0, roe: -8.5, gm: 18.0, yoy: -15.0, ytdYoy: -12.0, avgVol: 620, liquidity: 'low',
+        l1: 10, l1Tag: '虧損且ROE為負', l1Desc: '近四季 ROE -8.5%，尚未建立穩定商業化獲利模式。',
+        l2: 9, l2Tag: '營收衰退波動大', l2Desc: '近月營收 YoY -15.0%，缺乏穩定成長能見度。',
+        l3: 11, l3Tag: '單一產品商業化不確定性', l3Desc: '海外市場拓展仍需時間驗證，風險報酬比不佳。',
+        l4: 10, l4Tag: '日均量不足千張冷門股', l4Desc: '日均成交量僅約 620 張，流動性偏低。',
+        catalystSummary: '獲利與營收動能不足且日均量偏低，海選自動淘汰'
+      },
+      '2741': {
+        isETF: false, code: '2741', name: '老四川', sector: '電子商務 / 內需消費', categoryKey: 'consumer',
+        price: 34.5, pe: 13.8, roe: 14.5, gm: 52.0, yoy: 16.2, ytdYoy: 14.0, avgVol: 145, liquidity: 'low',
+        l1: 21, l1Tag: '餐飲獲利穩健', l1Desc: '近四季 ROE 14.5%、毛利率 52.0%，連鎖餐飲展店與冷凍鍋物零售帶動營收成長。',
+        l2: 20, l2Tag: '內需消費溫和成長', l2Desc: '近月營收 YoY +16.2%、累計 +14.0%，受惠餐飲內需消費回溫。',
+        l3: 15, l3Tag: '規模較小且受限內需市場', l3Desc: '餐飲業受食材與人力成本上升影響，成長天花板有限。',
+        l4: 9, l4Tag: '日均量僅百餘張極冷門', l4Desc: '日均成交量僅約 145 張，流動性嚴重不足，大部位進出容易滑價。',
+        catalystSummary: '基本面雖達標但日均成交量僅 145 張，海選自動依低流動性門檻淘汰'
       }
     };
 
@@ -2209,65 +2334,65 @@
         const res = computePositioning(item, item.cost);
         return [
           item.code,
-          item.name,
-          item.sector,
-          item.price || '',
-          item.pe || '',
-          item.cost || 0,
-          res.hasCost ? res.pnlPct.toFixed(2) + '%' : '未持有',
-          res.totalScore,
-          `"${res.tagTitle}"`,
-          `"${(item.catalystSummary || '').replace(/"/g, '""')}"`
-        ].join(',');
-      });
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '台股快速篩選工具_追蹤清單.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('已匯出 CSV 表格');
-    }
+    async function loadScreenerSampleText() {
+      const btn = document.getElementById('btn-load-revenue-rank');
+      const spinner = document.getElementById('screener-spinner');
+      if (btn) btn.disabled = true;
+      if (spinner) spinner.classList.remove('hidden');
 
-    // ==================== 頂部分頁切換與每月10號營收快篩引擎 ====================
-    function switchMainTab(tabName) {
-      const evalView = document.getElementById('view-evaluator');
-      const scrView = document.getElementById('view-screener');
-      const searchBar = document.getElementById('evaluator-search-bar');
-      const btnEval = document.getElementById('tab-btn-evaluator');
-      const btnScr = document.getElementById('tab-btn-screener');
-
-      if (tabName === 'screener') {
-        evalView.classList.add('hidden');
-        searchBar.classList.add('hidden');
-        scrView.classList.remove('hidden');
-        btnScr.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5';
-        btnEval.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5';
-      } else {
-        scrView.classList.add('hidden');
-        evalView.classList.remove('hidden');
-        searchBar.classList.remove('hidden');
-        btnEval.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5';
-        btnScr.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5';
-      }
-    }
-
-    function loadScreenerSampleText() {
-      // 直接從內建個股資料庫自動彙整並依單月營收 YoY 由高到低排序
-      const stockLines = Object.values(TAIWAN_STOCK_DB)
+      // 複製內建全市場個股池（排除 ETF），並保留各自真實的日均成交張數 avgVol
+      const candidates = Object.values(TAIWAN_STOCK_DB)
         .filter(item => !item.isETF)
+        .map(s => ({ ...s }));
+
+      // 嘗試向證交所公開盤後行情端點抓取最新成交張數與收盤價（設定 2.5 秒逾時保護，失敗則無縫使用內建獨立數據）
+      let liveUpdatedCount = 0;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const res = await fetch('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const allMarket = await res.json();
+          if (Array.isArray(allMarket) && allMarket.length > 0) {
+            const marketMap = new Map(allMarket.map(row => [String(row.Code).trim(), row]));
+            candidates.forEach(item => {
+              const live = marketMap.get(item.code);
+              if (live) {
+                const closePrice = parseFloat(String(live.ClosingPrice || '').replace(/,/g, ''));
+                const tradeShares = parseInt(String(live.TradeVolume || '').replace(/,/g, ''), 10);
+                if (!isNaN(closePrice) && closePrice > 0) item.price = closePrice;
+                if (!isNaN(tradeShares) && tradeShares > 0) {
+                  item.avgVol = Math.max(1, Math.round(tradeShares / 1000));
+                }
+                liveUpdatedCount++;
+              }
+            });
+          }
+        }
+      } catch (e) {
+        // 離線或跨域限制時直接使用各股獨立內建的 avgVol、price 與營收 YoY
+      } finally {
+        if (btn) btn.disabled = false;
+        if (spinner) spinner.classList.add('hidden');
+      }
+
+      // 依單月營收 YoY 由高到低排序
+      const stockLines = candidates
         .sort((a, b) => (b.yoy || 0) - (a.yoy || 0))
         .map(s => {
-          const volEst = s.liquidity === 'low' ? 180 : s.liquidity === 'mid' ? 850 : 6500;
+          const volEst = s.avgVol || (s.liquidity === 'low' ? 180 : s.liquidity === 'mid' ? 650 : 4500);
           const yoyStr = `${s.yoy >= 0 ? '+' : ''}${s.yoy}%`;
           return `${s.code} ${s.name} ${s.price} 營收${yoyStr} 毛利${s.gm}% ROE${s.roe}% 量${volEst}張`;
         });
+
       document.getElementById('screener-raw-input').value = stockLines.join('\n');
       runMonthlyScreener();
+      if (liveUpdatedCount > 0) {
+        showToast(`已載入全市場 ${candidates.length} 檔營收排行（同步最新成交張數與股價）`);
+      } else {
+        showToast(`已載入全市場 ${candidates.length} 檔營收排行並完成過濾`);
+      }
     }
 
     function clearScreenerInput() {
@@ -2275,18 +2400,18 @@
       document.getElementById('screener-result-tbody').innerHTML = `
         <tr>
           <td colspan="6" class="px-4 py-10 text-center text-slate-400">
-            已清空輸入框。請貼上本月營收初篩清單後點擊「執行 30 分鐘自動海選過濾」。
+            已清空輸入框。請貼上本月營收初篩清單或點上方「⚡ 一鍵載入營收排行」執行海選。
           </td>
         </tr>`;
       document.getElementById('scr-pass-badge').textContent = '通過 0 檔';
       document.getElementById('scr-fail-badge').textContent = '淘汰 0 檔';
-      document.getElementById('screener-summary-text').textContent = '貼上名單後點擊左側「執行海選過濾」查看精英股';
+      document.getElementById('screener-summary-text').textContent = '點擊上方「⚡ 一鍵載入營收排行」或貼上名單執行海選';
     }
 
     function runMonthlyScreener() {
       const raw = document.getElementById('screener-raw-input').value.trim();
       if (!raw) {
-        showToast('請先貼上初篩名單或點選「⚡ 載入本月示範名單測試」', true);
+        showToast('請先點選上方「⚡ 一鍵載入營收排行」或貼上初篩名單', true);
         return;
       }
 
@@ -2323,7 +2448,7 @@
         const yoy = yoyMatch ? parseFloat(yoyMatch[1]) : (db?.yoy ?? 0);
         const gm = gmMatch ? parseFloat(gmMatch[1]) : (db?.gm ?? 0);
         const roe = roeMatch ? parseFloat(roeMatch[1]) : (db?.roe ?? 0);
-        const vol = volMatch ? parseInt(volMatch[1].replace(/,/g, ''), 10) : (db?.liquidity === 'low' ? 200 : 3000);
+        const vol = volMatch ? parseInt(volMatch[1].replace(/,/g, ''), 10) : (db?.avgVol || (db?.liquidity === 'low' ? 200 : 3000));
         const categoryKey = db?.categoryKey || 'other';
         const sector = db?.sector || '一般產業 / 綜合';
 
@@ -2396,7 +2521,7 @@
       tbody.innerHTML = parsedRows.map((row, idx) => {
         const rowBg = row.passed ? 'bg-emerald-50/35 hover:bg-emerald-50/70' : 'bg-white hover:bg-slate-50 opacity-75';
         const statusHtml = row.passed
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ 通過四層海選</span>`
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ 通過四層海選</span><div class="text-[11px] text-slate-500 mt-0.5">日均量約 ${row.vol.toLocaleString()} 張</div>`
           : `<div class="space-y-0.5">${row.failReasons.map(r => `<div class="text-rose-600 font-medium">✕ ${r}</div>`).join('')}</div>`;
 
         return `
