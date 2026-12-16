@@ -67,32 +67,29 @@
       </div>
 
       <!-- 代號快速搜尋列與近期查詢（僅在單檔深度定位分頁顯示） -->
-      <div id="evaluator-search-bar" class="space-y-3 pt-1 border-t border-slate-800/80">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-          <!-- 近期查詢動態紀錄列（最多保留近 5 筆） -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-medium text-slate-400 mr-1">近期查詢：</span>
-            <div id="recent-searches-container" class="flex flex-wrap items-center gap-1.5">
-              <!-- 動態渲染近 5 筆查詢紀錄 -->
-            <p class="text-xs text-slate-500 mt-1">從看盤網站複製初篩名單貼上，或直接一鍵載入內建庫營收排行進行自動海選</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <a href="https://goodinfo.tw/tw/StockList.asp?MARKET_CAT=%E4%B8%8A%E5%B8%82&INDUSTRY_CAT=%E5%96%AE%E6%9C%88%E7%87%9F%E6%94%B6%E5%B9%B4%E5%A2%9E%E7%8E%87%E6%9C%80%E9%AB%98" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ Goodinfo 上市營收排行
-            </a>
-            <a href="https://tw.stock.yahoo.com/rank/monthly-revenue-yoy" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ Yahoo 營收年增榜
-            </a>
-            <a href="https://histock.tw/stock/rank.aspx?p=all&m=11" target="_blank" rel="noopener noreferrer"
-              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ HiStock 營收排行
-            </a>
-            <button onclick="loadScreenerSampleText()"
-              class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
-              ⚡ 一鍵載入內建庫營收排行快篩
+      <div id="evaluator-search-bar" class="space-y-2.5 pt-2 border-t border-slate-800/80">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="relative flex-1 max-w-md flex items-center gap-2">
+            <input id="quick-search-input" type="text" placeholder="輸入台股個股或 ETF 代號（如 2330、009816、6669）..."
+              onkeydown="if(event.key==='Enter') handleQuickLookup()"
+              class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            <button onclick="handleQuickLookup()"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0 flex items-center gap-1.5">
+              <span>查詢帶入</span>
+              <span id="search-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             </button>
+          </div>
+          <button onclick="togglePasteParserModal()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition shrink-0">
+            📋 貼上看盤文字解析
+          </button>
+        </div>
+
+        <!-- 近期查詢動態紀錄列（最多保留近 5 筆） -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-medium text-slate-400 mr-1">近期查詢：</span>
+          <div id="recent-searches-container" class="flex flex-wrap items-center gap-1.5">
+            <!-- 動態渲染近 5 筆查詢紀錄 -->
           </div>
         </div>
       </div>
@@ -440,20 +437,24 @@
               <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigo-600 text-white">每月 11～15 號執行</span>
               <h2 class="text-base sm:text-lg font-bold text-slate-900">30 分鐘超額報酬營收快篩工作台</h2>
             </div>
-            <p class="text-xs text-slate-500 mt-1">從看盤網站複製初篩名單貼上，系統自動套用四層漏斗門檻過濾雜訊，只留下值得追蹤的精英股</p>
+            <p class="text-xs text-slate-500 mt-1">從看盤網站複製初篩名單貼上，或直接一鍵載入內建庫營收排行進行自動海選</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <a href="https://goodinfo.tw/tw/StockList.asp?MARKET_CAT=%E7%86%B1%E9%96%80%E6%8E%92%E8%A1%8C&INDUSTRY_CAT=%E5%96%AE%E6%9C%88%E7%87%9F%E6%94%B6%E5%B9%B4%E5%A2%9E%E7%8E%87%E6%9C%80%E9%AB%98" target="_blank" rel="noopener noreferrer"
+            <a href="https://goodinfo.tw/tw/StockList.asp" target="_blank" rel="noopener noreferrer" title="進入後點選「熱門排行 → 單月營收年增率最高」"
               class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ Goodinfo 營收排行
+              ↗ Goodinfo 股票一覽
             </a>
-            <a href="https://tw.stock.yahoo.com/rank/revenue-growth" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.wantgoo.com/stock/ranking/monthly-revenue-yoy" target="_blank" rel="noopener noreferrer"
               class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              ↗ Yahoo 營收成長榜
+              ↗ 玩股網營收年增排行
+            </a>
+            <a href="https://mops.twse.com.tw/mops/web/t21sc04_ifrs" target="_blank" rel="noopener noreferrer"
+              class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              ↗ 公開資訊觀測站彙總表
             </a>
             <button onclick="loadScreenerSampleText()"
-              class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
-              ⚡ 載入本月示範名單測試
+              class="px-3.5 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+              ⚡ 一鍵載入內建庫營收排行快篩
             </button>
           </div>
         </div>
