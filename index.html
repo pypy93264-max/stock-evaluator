@@ -2334,6 +2334,54 @@
         const res = computePositioning(item, item.cost);
         return [
           item.code,
+          item.name,
+          item.sector,
+          item.price || '',
+          item.pe || '',
+          item.cost || 0,
+          res.pnlPct !== null ? res.pnlPct.toFixed(2) + '%' : '未持有',
+          res.totalScore,
+          res.tagTitle,
+          `"${(item.catalystSummary || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `台股快速篩選工具_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 CSV 報表');
+    }
+
+    // ==================== 分頁切換與每月10號營收快篩系統 ====================
+    function switchMainTab(tabKey) {
+      const evalView = document.getElementById('view-evaluator');
+      const scrView = document.getElementById('view-screener');
+      const evalBar = document.getElementById('evaluator-search-bar');
+      const btnEval = document.getElementById('tab-btn-evaluator');
+      const btnScr = document.getElementById('tab-btn-screener');
+
+      if (tabKey === 'screener') {
+        evalView.classList.add('hidden');
+        evalBar.classList.add('hidden');
+        scrView.classList.remove('hidden');
+        btnScr.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5';
+        btnEval.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5';
+      } else {
+        scrView.classList.add('hidden');
+        evalView.classList.remove('hidden');
+        evalBar.classList.remove('hidden');
+        btnEval.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5';
+        btnScr.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5';
+      }
+    }
+
     async function loadScreenerSampleText() {
       const btn = document.getElementById('btn-load-revenue-rank');
       const spinner = document.getElementById('screener-spinner');
