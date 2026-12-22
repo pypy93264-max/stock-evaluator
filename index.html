@@ -2178,7 +2178,15 @@
       };
 
       const rows = watchlist
-        .map(item => ({ item, res: computePositioning(item, item.cost) }))
+        .map(item => {
+          try {
+            return { item, res: computePositioning(item, item.cost) };
+          } catch (err) {
+            console.error('單檔計算失敗:', item, err);
+            return null;
+          }
+        })
+        .filter(Boolean)
         .filter(({ res }) => currentFilter === 'all' || res.category === currentFilter);
 
       if (rows.length === 0) {
