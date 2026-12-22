@@ -1750,7 +1750,7 @@
         if (data.categoryKey === 'etf_core_growth') {
           tagTitle = '長線複利核心引擎・持續累積張數';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；採不配息自動滾入淨值，為整體資產最核心的複利成長引擎。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；採不配息自動滾入淨值，為整體資產最核心的複利成長引擎。`
             : '目前未持有。不配息累積設計直接免除股息再投入摩擦與稅負，建議列為長線資產配置第一核心。';
           theme = 'emerald';
           category = 'action';
@@ -1760,7 +1760,7 @@
         } else if (data.categoryKey === 'etf_market') {
           tagTitle = '傳統市值型標竿・續抱或集中至 009816';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；緊貼台股大盤總報酬，現有部位安心續抱，新增資金可優先集中至不配息的 009816。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；緊貼台股大盤總報酬，現有部位安心續抱，新增資金可優先集中至不配息的 009816。`
             : '目前未持有。與 009816 成分股高度重疊，若已主力配置 009816 則無需重複建倉。';
           theme = 'indigo';
           category = 'watch';
@@ -1772,7 +1772,7 @@
           const isMonthlyMatrix = ['0056', '00878', '00919'].includes(data.code);
           tagTitle = isMonthlyMatrix ? '台股月月配核心拼圖・現金流與複利雙軌' : '高股息策略 ETF・檢視除息月份互補度';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；填息能力穩健，可領取月月配現金流或設定股息自動再投入 009816。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；填息能力穩健，可領取月月配現金流或設定股息自動再投入 009816。`
             : isMonthlyMatrix
               ? '目前未持有。屬於 0056＋00878＋00919 月月配關鍵拼圖，適合用個股調節資金分批建倉。'
               : '目前未持有。選股邏輯穩健，可依除息月份是否與現有 00919 重疊決定是否納入。';
@@ -1791,7 +1791,7 @@
           const isCorpBond = data.code === '00937B';
           tagTitle = isCorpBond ? '投資級債券防禦核心・續抱領息滾入 009816' : '美國長天期公債・利率敏感避險工具';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；${isCorpBond ? '月配債息穩定且價格修復力佳，持續擔任防禦盾牌並自動輸血 009816。' : '具備股災避險屬性，但對美債殖利率高度敏感。'}`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；${isCorpBond ? '月配債息穩定且價格修復力佳，持續擔任防禦盾牌並自動輸血 009816。' : '具備股災避險屬性，但對美債殖利率高度敏感。'}`
             : isCorpBond
               ? '目前未持有。信用違約風險低、月配息穩定，適合做為投資組合的固定收益防禦底倉。'
               : '目前未持有。美債殖利率波動對價格影響大，若已有 00937B 則無需重複重壓。';
@@ -1804,7 +1804,7 @@
         } else if (data.categoryKey === 'etf_leverage') {
           tagTitle = '槓桿型正2・波段工具宜反彈轉入 009816';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；具每日兩倍槓桿與盤整耗損特性，建議不殺低、等反彈超越均價後分批轉入原型 009816。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；具每日兩倍槓桿與盤整耗損特性，建議不殺低、等反彈超越均價後分批轉入原型 009816。`
             : '目前未持有。每日兩倍槓桿具盤整波動耗損，僅適合大盤急跌恐慌時做波段搶反彈，不宜取代原型市值型長抱。';
           theme = 'amber';
           category = 'trim';
@@ -1818,7 +1818,7 @@
         } else if (data.categoryKey === 'etf_mreit') {
           tagTitle = '抵押權型 REITs・反彈回本區分批出清';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；mREITs 長期淨值易緩步下移難填息，不殺低，等反彈靠近含息成本區分批出清。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；mREITs 長期淨值易緩步下移難填息，不殺低，等反彈靠近含息成本區分批出清。`
             : '目前未持有。屬高槓桿抵押權型 REITs，長期不易填息，建議略過不建倉，固定收益交由 00937B 即可。';
           theme = 'rose';
           category = 'trim';
@@ -1832,7 +1832,7 @@
         } else if (data.categoryKey === 'etf_overseas') {
           tagTitle = '海外美股核心成長・跨市場分散配置';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；有效分散單一台股市場風險，採不配息累積設計適合長期持有。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；有效分散單一台股市場風險，採不配息累積設計適合長期持有。`
             : '目前未持有。直接參與美股龍頭企業成長且採不配息複利設計，適合做為台股 009816 以外的跨市場衛星配置。';
           theme = 'emerald';
           category = 'watch';
@@ -1843,7 +1843,7 @@
           // 科技主題 / 其他策略型 ETF
           tagTitle = '主題策略型 ETF・留意與核心部位重疊度';
           tagSubtitle = hasCost
-            ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%）；可依與 009816 的重疊度評估續抱或逐步整併。`
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；可依與 009816 的重疊度評估續抱或逐步整併。`
             : '目前未持有。買進前先檢視成分股是否與現有 009816、0050 及科技基金高度重疊。';
           theme = 'indigo';
           category = 'watch';
@@ -1868,18 +1868,18 @@
       // ===================== 分支二：台股個股實戰定位引擎 =====================
       // 情境 A：傳統製造 / 營建資產調節校準
       if (data.categoryKey === 'cyclical' || data.categoryKey === 'construction') {
-        if (hasCost && pnlPct >= -1) {
+        if (hasCost && (isZeroCost || (pnlPct !== null && pnlPct >= -1))) {
           tagTitle = '傳產/營建獲利保本區・優先分批調節';
-          tagSubtitle = pnlPct >= 0
-            ? `已持有（均價 ${cost} 元，帳面 +${pnlPct.toFixed(1)}%），符合優先獲利/保本變現條件，建議分批出場轉入 009816 與月月配 ETF。`
-            : `已持有（均價 ${cost} 元，帳面 ${pnlPct.toFixed(1)}%），股價貼近成本區，可分批保本出清以簡化傳產部位。`;
+          tagSubtitle = (isZeroCost || (pnlPct !== null && pnlPct >= 0))
+            ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），符合優先獲利/保本變現條件，建議分批出場轉入 009816 與月月配 ETF。`
+            : `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），股價貼近成本區，可分批保本出清以簡化傳產部位。`;
           theme = 'amber';
           category = 'trim';
           actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：建議趁近期股價在成本線之上或附近分 2 批出清變現。`);
           actions.push('收回資金按 <strong>70% 轉入 009816（長線複利）＋ 30% 補足月月配 ETF（0056/00878/00919）</strong>。');
         } else if (hasCost) {
           tagTitle = '傳產循環套牢區・不殺低逢反彈調節';
-          tagSubtitle = `已持有（均價 ${cost} 元，帳面 ${pnlPct.toFixed(1)}%），不建議殺在低點，耐心等營運回溫反彈靠近均價再分批減碼。`;
+          tagSubtitle = `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），不建議殺在低點，耐心等營運回溫反彈靠近均價再分批減碼。`;
           theme = 'rose';
           category = 'trim';
           actions.push(`<strong>已持有（均價 ${cost} 元）</strong>：<strong>不殺低、不加碼攤平</strong>，設定反彈靠近持有均價區再分批調節。`);
@@ -1897,7 +1897,7 @@
       else if (totalScore < 60) {
         tagTitle = hasCost ? '結構逆風打底區・不殺低等反彈調節' : '基本面逆風整理・暫緩介入觀察';
         tagSubtitle = hasCost
-          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct.toFixed(1)}%），基本面與均線尚未翻多，不盲目攤平，等反彈靠近均價再分批調節。`
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），基本面與均線尚未翻多，不盲目攤平，等反彈靠近均價再分批調節。`
           : '目前未持有。獲利動能與技術趨勢同步偏弱，靜待基本面與延滯率/庫存出現明確轉折訊號。';
         theme = 'rose';
         category = 'trim';
@@ -1913,7 +1913,7 @@
       else if (CORE_ETF_HEAVYWEIGHTS.includes(data.code) && totalScore >= 72) {
         tagTitle = '基本面王者・大盤/科技風向球';
         tagSubtitle = hasCost
-          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%）；基本面極強，但 009816/0050 已高度涵蓋，現有部位安心續抱、不再重複加碼。`
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}）；基本面極強，但 009816/0050 已高度涵蓋，現有部位安心續抱、不再重複加碼。`
           : '目前未持有。基本面與產業地位極強，但 009816 與 0050 已高度涵蓋，列為 B 級核心風向球觀察即可，不需重複追高單押。';
         theme = 'indigo';
         category = 'watch';
@@ -1931,7 +1931,7 @@
       else if (data.categoryKey === 'ic_mem' && l3 <= 16) {
         tagTitle = '高波動循環型・僅作風向球不追高';
         tagSubtitle = hasCost
-          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%），當期獲利動能強但具報價循環風險，建議採分批鎖利思維。`
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），當期獲利動能強但具報價循環風險，建議採分批鎖利思維。`
           : '目前未持有。當期營收與獲利動能強悍，但單價高且具報價循環見頂風險，列為產業風向球不追高。';
         theme = 'amber';
         category = 'watch';
@@ -1946,7 +1946,7 @@
       else if (l1 >= 25 && l3 >= 22 && l4 <= 14) {
         tagTitle = hasCost ? '錯殺價值成長型・續抱等估值修復' : '錯殺價值成長型・底部觀察分批布局';
         tagSubtitle = hasCost
-          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%），長期 ROE 與護城河極佳，不殺低，耐心等待新平台放量修復估值。`
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），長期 ROE 與護城河極佳，不殺低，耐心等待新平台放量修復估值。`
           : '目前未持有。基本面護城河極佳但短線受世代交替修正，前瞻本益比已具吸引力，可列為衛星觀察首選。';
         theme = 'emerald';
         category = 'action';
@@ -1962,7 +1962,7 @@
       else {
         tagTitle = hasCost ? '穩健防禦衛星・高息保護安心續抱' : '穩健防禦備選・拉回低緣評估';
         tagSubtitle = hasCost
-          ? `已持有（均價 ${cost} 元，帳面 ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%），營運穩健且具高股息下檔保護，無需恐慌殺低。`
+          ? `已持有（均價 ${cost} 元，帳面 ${pnlLabel}），營運穩健且具高股息下檔保護，無需恐慌殺低。`
           : '目前未持有。營運穩健且具備配息保護，可作為產業景氣對照組與拉回時的穩健衛星備選。';
         theme = 'emerald';
         category = 'watch';
