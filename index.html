@@ -2197,7 +2197,9 @@
         const costLine = res.hasCost
           ? (res.cost === 0
             ? `均 0 (<span class="text-emerald-600 font-bold">零成本</span>)`
-            : `均 ${res.cost} (<span class="${res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${res.pnlPct >= 0 ? '+' : ''}${res.pnlPct.toFixed(1)}%</span>)`)
+            : (res.pnlPct !== null
+              ? `均 ${res.cost} (<span class="${res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${res.pnlPct >= 0 ? '+' : ''}${res.pnlPct.toFixed(1)}%</span>)`
+              : `均 ${res.cost} (<span class="text-slate-400">待更新市價</span>)`))
           : `<span class="text-slate-400">未持有</span>`;
 
         return `
