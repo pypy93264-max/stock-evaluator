@@ -49,24 +49,12 @@
             <div class="flex items-center gap-2">
               <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">台股快速篩選工具</h1>
             </div>
-            <p class="text-xs text-slate-400">四層漏斗個股與全類型 ETF 實戰定位 ＋ 每月10號營收快篩系統</p>
+            <p class="text-xs text-slate-400">四層漏斗個股與全類型 ETF 實戰定位評估系統</p>
           </div>
-        </div>
-
-        <!-- 主功能分頁切換器 -->
-        <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 self-start lg:self-auto">
-          <button id="tab-btn-evaluator" onclick="switchMainTab('evaluator')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5">
-            <span>🔍 單檔深度定位</span>
-          </button>
-          <button id="tab-btn-screener" onclick="switchMainTab('screener')"
-            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
-            <span>⏱️ 每月10號營收快篩</span>
-          </button>
         </div>
       </div>
 
-      <!-- 代號快速搜尋列與近期查詢（僅在單檔深度定位分頁顯示） -->
+      <!-- 代號快速搜尋列與近期查詢 -->
       <div id="evaluator-search-bar" class="space-y-2.5 pt-2 border-t border-slate-800/80">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div class="relative flex-1 max-w-md flex items-center gap-2">
@@ -175,7 +163,7 @@
               <span>持有均價</span>
               <span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-600 border border-indigo-200">可輸入</span>
             </label>
-            <input id="in-cost" type="number" step="0.01" placeholder="0 代表未持有" oninput="evaluateCurrent()"
+            <input id="in-cost" type="text" inputmode="decimal" placeholder="未輸入代表未持有" oninput="evaluateCurrent()"
               class="w-full px-3.5 py-2.5 text-sm font-bold rounded-full border-2 border-indigo-400 bg-white text-slate-900 placeholder-slate-400 shadow-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
           </div>
         </div>
@@ -225,13 +213,28 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L3</span>
-                <span id="l3-title" class="text-xs sm:text-sm font-bold text-slate-800">產業催化劑（25分）</span>
-                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">2nm/3nm放量強催化</span>
+                <span id="l3-title" class="text-xs sm:text-sm font-bold text-slate-800">估值與安全邊際（25分）</span>
+                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">自動估值評分</span>
               </div>
-              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">23 / 25</span>
+              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">20 / 25</span>
             </div>
             <p id="l3-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              2nm/3nm 先進製程放量與 CoWoS 擴產支撐營運能見度。
+              自動依最新本益比（PE）與現金殖利率計算估值安全邊際。
+            </p>
+          </div>
+
+          <!-- 第四層（20分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L4</span>
+                <span id="l4-title" class="text-xs sm:text-sm font-bold text-slate-800">均線位階與法人籌碼（20分）</span>
+                <span id="l4-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-100 text-sky-800 border border-sky-200">均線＋籌碼自動算</span>
+              </div>
+              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
+            </div>
+            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              自動抓取近 90 日收盤價計算 20MA／60MA，並統計近 10 日三大法人買賣超張數。
             </p>
           </div>
 
@@ -327,17 +330,17 @@
 
           <div class="pl-4">
             <div class="flex justify-between text-xs mb-1">
-              <span id="bar-l3-name" class="text-slate-600 font-medium">L3 產業催化劑（滿分 25）</span>
-              <span id="bar-l3-val" class="font-bold text-slate-800">23 / 25</span>
+              <span id="bar-l3-name" class="text-slate-600 font-medium">L3 估值與安全邊際（滿分 25）</span>
+              <span id="bar-l3-val" class="font-bold text-slate-800">20 / 25</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
-              <div id="bar-l3" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 92%"></div>
+              <div id="bar-l3" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 80%"></div>
             </div>
           </div>
 
           <div class="pl-6">
             <div class="flex justify-between text-xs mb-1">
-              <span id="bar-l4-name" class="text-slate-600 font-medium">L4 技術趨勢與籌碼（滿分 20）</span>
+              <span id="bar-l4-name" class="text-slate-600 font-medium">L4 均線位階與籌碼（滿分 20）</span>
               <span id="bar-l4-val" class="font-bold text-slate-800">16 / 20</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
@@ -407,19 +410,19 @@
 
       <!-- 響應式表格 -->
       <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="min-w-full divide-y divide-slate-200 text-sm">
-          <thead class="bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+      <!-- 響應式表格（免橫向捲動、放大字體） -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-xs sm:text-sm font-bold text-slate-600">
             <tr>
-              <th class="px-4 py-3 text-left">代號 / 名稱</th>
-              <th class="px-4 py-3 text-left">類型 / 產業屬性</th>
-              <th class="px-4 py-3 text-right">目前市價 / 持有均價</th>
-              <th class="px-4 py-3 text-center">四層總分</th>
-              <th class="px-4 py-3 text-left">實戰定位結論</th>
-              <th class="px-4 py-3 text-left">催化劑 / 配置摘要</th>
-              <th class="px-4 py-3 text-center">操作</th>
+              <th class="px-4 py-3.5 text-left">標的 / 屬性</th>
+              <th class="px-4 py-3.5 text-right">市價 / 持有均價</th>
+              <th class="px-3 py-3.5 text-center">總分</th>
+              <th class="px-4 py-3.5 text-left">實戰定位結論 / 摘要</th>
+              <th class="px-4 py-3.5 text-center">操作</th>
             </tr>
           </thead>
-          <tbody id="watchlist-tbody" class="divide-y divide-slate-100 bg-white text-xs sm:text-sm">
+          <tbody id="watchlist-tbody" class="divide-y divide-slate-100 bg-white text-sm">
             <!-- 動態渲染 -->
           </tbody>
         </table>
@@ -563,25 +566,26 @@
             </table>
           </div>
         </div>
-      </section>
-    </div>
-  </main>
-
-  <!-- 貼上 Yahoo/Goodinfo 文字自動解析彈窗 -->
-  <div id="paste-parser-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+  <!-- 編輯持有均價彈窗 -->
+  <div id="edit-cost-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">📋 貼上 Yahoo股市 / Goodinfo 文字解析</h3>
-          <p class="text-xs text-slate-500 mt-0.5">複製看盤網頁一段數據貼上，自動萃取並帶入</p>
+          <h3 class="text-base font-bold text-slate-900">✏️ 編輯持有均價</h3>
+          <p id="edit-cost-target" class="text-xs text-slate-500 mt-0.5">-</p>
         </div>
-        <button onclick="togglePasteParserModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        <button onclick="closeEditCostModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
       </div>
-      <textarea id="paste-raw-textarea" rows="6" placeholder="範例：&#10;台積電 2330 成交價 2000.00 本益比 20.36 倍&#10;近四季 ROE 38.2% 最新單季毛利率 66.4%&#10;11月營收年增率 +63.5%"
-        class="w-full p-3 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="togglePasteParserModal()" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50">取消</button>
-        <button onclick="parsePastedMarketText()" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">解析並帶入</button>
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-700">持有均價（元）</label>
+        <input id="edit-cost-input" type="text" inputmode="decimal" placeholder="留空代表未持有；0 代表零成本"
+          onkeydown="if(event.key==='Enter') saveEditedCost()"
+          class="w-full px-4 py-2.5 text-base font-bold rounded-xl border-2 border-indigo-400 focus:ring-2 focus:ring-indigo-500 outline-none" />
+        <p class="text-[11px] text-slate-500 leading-relaxed">💡 留空代表未持有；若已領息回本降為零成本，請直接輸入 <strong>0</strong>。</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeEditCostModal()" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50">取消</button>
+        <button onclick="saveEditedCost()" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">儲存更新</button>
       </div>
     </div>
   </div>
@@ -663,39 +667,47 @@
       'ETF · 高股息型（季配/月配）': {
         type: 'emerald',
         text: '💡 ETF 校準（高股息）：切忌只看表面殖利率，重點檢視「填息能力、換股週轉率」以及「0056＋00878＋00919」除息月份互補度。'
-      },
-      'ETF · 高股息低波型': {
-        type: 'sky',
-        text: '💡 ETF 校準（高息低波）：納入低波動與獲利穩定因子，空頭抗跌力優於一般高股息，但大多頭爆發力略遜於市值型 ETF。'
-      },
-      'ETF · 投資級公司債': {
-        type: 'indigo',
-        text: '💡 ETF 校準（投資級公司債）：提供每月穩定債息與股市回檔防禦緩衝，違約風險極低；配息屬海外所得具稅務優勢，適合當作現金流與防禦底倉。'
-      },
-      'ETF · 美國長天期公債': {
-        type: 'sky',
-        text: '💡 ETF 校準（美國長天期公債）：存續期間長、對美債殖利率高度敏感，具避險與降息資本利得空間，但利率反彈時價格波動較大。'
-      },
-      'ETF · 槓桿型（正2）': {
-        type: 'amber',
-        text: '⚠️ ETF 校準（槓桿正2）：每日兩倍槓桿具「盤整波動耗損」特性，長期報酬不等於大盤兩倍；適合波段操作或反彈達標分批獲利轉入原型市值 ETF。'
-      },
-      'ETF · 科技主題型': {
-        type: 'indigo',
-        text: '💡 ETF 校準（科技主題）：高度集中半導體與 AI 供應鏈，多頭爆發力強但回檔較深，需留意與 009816、0050 及科技基金的重疊曝險。'
-      },
-      'ETF · 海外美股市值型': {
-        type: 'emerald',
-        text: '💡 ETF 校準（海外美股）：直接參與美股科技與全球龍頭成長，有效分散單一台股地緣風險，留意匯率波動與跨市場交易折溢價。'
-      },
-      'ETF · 抵押權型 REITs': {
-        type: 'rose',
-        text: '⚠️ ETF 校準（mREITs）：並非實體包租公，而是高槓桿房貸抵押債券公司，長期淨值易緩步下移難填息；建議反彈回本區分批出清轉入 009816 或投等債。'
       }
     };
 
-    // 009816 / 0050 高度重疊的大型權值代表代號
-    const CORE_ETF_HEAVYWEIGHTS = ['2330', '2454', '2317', '2308', '3711', '2382', '2357', '2303', '2881', '2882', '2891', '3034', '2379'];
+    // 範例持有均價（僅供「↺ 載入範例」演示用；null 代表未持有，0 代表零成本）
+    function getSampleCost(code) {
+      const sampleCosts = {
+        '009816': 10.25,
+        '00919': 23.10,
+        '00937B': 13.40,
+        '00712': 7.31,
+        '00685L': 7.35,
+        '6669': 1557.58,
+        '2385': 104.41,
+        '5871': 115.35,
+        '2548': 95.78
+      };
+      return Object.prototype.hasOwnProperty.call(sampleCosts, code) ? sampleCosts[code] : null;
+    }
+
+    // 解析持有均價輸入（空白/null/undefined 為未持有；0 與正數皆視為已持有）
+    function parseHoldingCost(val) {
+      if (val === null || val === undefined) return null;
+      const str = String(val).trim();
+      if (str === '') return null;
+      const num = Number(str);
+      if (Number.isNaN(num) || num < 0) return null;
+      return num;
+    }
+
+    // 依股票代號進行自然遞增排序
+    function sortWatchlistByCode() {
+      watchlist.sort((a, b) => String(a.code).localeCompare(String(b.code), 'en', { numeric: true }));
+    }
+
+    // 009816 / 0050 高度重疊的大型權值代表代號（擴充至前 30 大權值股）
+    const CORE_ETF_HEAVYWEIGHTS = [
+      '2330', '2454', '2317', '2308', '3711', '2382', '2357', '2303', '3034', '2379',
+      '2881', '2882', '2891', '2886', '2884', '2885', '2892', '2880',
+      '2412', '1216', '3231', '6669', '2603', '3045', '4904',
+      '2395', '2345', '2327', '3008', '2207'
+    ];
 
     // 2. 內建台股個股 ＋ 全類型 ETF 核心資料庫
     const TAIWAN_STOCK_DB = {
@@ -1302,40 +1314,54 @@
 
       let livePrice = null;
       let livePE = null;
+      let liveDivYield = null;
       let liveYoY = null;
       let liveName = null;
+      let liveMA20 = null;
+      let liveMA60 = null;
+      let liveInstNetLots = null;
       let liveFetched = false;
 
-      // 嘗試串接 FinMind 免費公開 API（設定 2.5 秒逾時保護；ETF 跳過個股月營收抓取）
+      // 嘗試串接 FinMind 免費公開 API（設定 3.5 秒逾時保護；同步抓取 90 天股價均線、PE/殖利率、月營收與近 10 日三大法人）
       const isETFCode = detectIsETF(cleanCode, dbItem);
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
 
         const today = new Date();
-        const startDate = new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const startDate14 = new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const startDate95 = new Date(today.getTime() - 95 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const revStartDate = new Date(today.getTime() - 400 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
         const requests = [
-          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${cleanCode}&start_date=${startDate}`, { signal: controller.signal }),
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${cleanCode}&start_date=${startDate95}`, { signal: controller.signal }),
           isETFCode
             ? Promise.resolve(null)
-            : fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPER&data_id=${cleanCode}&start_date=${startDate}`, { signal: controller.signal }),
+            : fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPER&data_id=${cleanCode}&start_date=${startDate14}`, { signal: controller.signal }),
           isETFCode
             ? Promise.resolve(null)
-            : fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=${cleanCode}&start_date=${revStartDate}`, { signal: controller.signal })
+            : fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=${cleanCode}&start_date=${revStartDate}`, { signal: controller.signal }),
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=${cleanCode}&start_date=${startDate14}`, { signal: controller.signal })
         ];
 
-        const [priceRes, perRes, revRes] = await Promise.allSettled(requests);
+        const [priceRes, perRes, revRes, instRes] = await Promise.allSettled(requests);
         clearTimeout(timeoutId);
 
         if (priceRes.status === 'fulfilled' && priceRes.value && priceRes.value.ok) {
           const pJson = await priceRes.value.json();
           if (pJson.data && pJson.data.length > 0) {
-            const latest = pJson.data[pJson.data.length - 1];
-            if (latest.close) {
-              livePrice = Number(latest.close);
+            const closes = pJson.data.map(d => Number(d.close)).filter(n => n > 0);
+            if (closes.length > 0) {
+              livePrice = closes[closes.length - 1];
               liveFetched = true;
+              if (closes.length >= 20) {
+                const last20 = closes.slice(-20);
+                liveMA20 = Number((last20.reduce((a, b) => a + b, 0) / 20).toFixed(2));
+              }
+              if (closes.length >= 60) {
+                const last60 = closes.slice(-60);
+                liveMA60 = Number((last60.reduce((a, b) => a + b, 0) / 60).toFixed(2));
+              }
             }
           }
         }
@@ -1346,6 +1372,10 @@
             const latestPer = perJson.data[perJson.data.length - 1];
             if (latestPer.PER && Number(latestPer.PER) > 0) {
               livePE = Number(latestPer.PER);
+              liveFetched = true;
+            }
+            if (latestPer.dividend_yield !== undefined && latestPer.dividend_yield !== null) {
+              liveDivYield = Number(latestPer.dividend_yield);
               liveFetched = true;
             }
           }
@@ -1360,6 +1390,15 @@
               liveYoY = Number((((Number(latestRev.revenue) - Number(prevYearRev.revenue)) / Number(prevYearRev.revenue)) * 100).toFixed(1));
               liveFetched = true;
             }
+          }
+        }
+
+        if (instRes.status === 'fulfilled' && instRes.value && instRes.value.ok) {
+          const instJson = await instRes.value.json();
+          if (instJson.data && instJson.data.length > 0) {
+            const totalNetShares = instJson.data.reduce((sum, row) => sum + (Number(row.buy) || 0) - (Number(row.sell) || 0), 0);
+            liveInstNetLots = Math.round(totalNetShares / 1000);
+            liveFetched = true;
           }
         }
 
@@ -1379,10 +1418,81 @@
       }
 
       if (baseData || liveFetched || liveName) {
+        const finalPrice = livePrice !== null ? livePrice : (baseData ? baseData.price : 0);
+        const finalPE = !isETFCode ? (livePE !== null ? livePE : (baseData ? baseData.pe : 0)) : 0;
         const finalYoY = !isETFCode && liveYoY !== null ? liveYoY : (baseData ? baseData.yoy : 0);
         const autoL2 = !isETFCode && liveYoY !== null
           ? (liveYoY >= 25 ? 24 : liveYoY >= 15 ? 21 : liveYoY >= 5 ? 18 : liveYoY >= 0 ? 15 : 10)
           : (baseData ? baseData.l2 : 19);
+
+        // 自動計算 L3：估值與安全邊際（滿分 25 分；依最新本益比 PE 與現金殖利率自動給分）
+        let autoL3 = baseData ? baseData.l3 : (isETFCode ? 20 : 18);
+        let autoL3Tag = baseData ? baseData.l3Tag : (isETFCode ? '資產配置互補性檢視' : '估值安全邊際');
+        let autoL3Desc = baseData ? baseData.l3Desc : (isETFCode ? '檢視與現有 009816 及月月配組合是否角色互補或高度重疊。' : '已帶入估值區間評估。');
+
+        if (!isETFCode && (livePE !== null || liveDivYield !== null)) {
+          let peScore = 10;
+          if (finalPE > 0 && finalPE <= 12) peScore = 15;
+          else if (finalPE > 0 && finalPE <= 16) peScore = 13;
+          else if (finalPE > 0 && finalPE <= 22) peScore = 10;
+          else if (finalPE > 0 && finalPE <= 30) peScore = 7;
+          else if (finalPE > 30) peScore = 4;
+
+          let yieldScore = 5;
+          if (liveDivYield !== null) {
+            if (liveDivYield >= 5) yieldScore = 10;
+            else if (liveDivYield >= 3.5) yieldScore = 8;
+            else if (liveDivYield >= 2) yieldScore = 5;
+            else yieldScore = 3;
+          }
+          autoL3 = Math.min(25, peScore + yieldScore);
+          autoL3Tag = autoL3 >= 21 ? '估值具安全邊際' : autoL3 >= 16 ? '估值區間合理' : '估值偏高或無殖利率保護';
+          const yieldText = liveDivYield !== null ? `、現金殖利率 ${liveDivYield.toFixed(2)}%` : '';
+          autoL3Desc = `【即時自動計算】本益比 ${finalPE > 0 ? finalPE + ' 倍' : '不適用'}${yieldText}。`;
+        }
+
+        // 自動計算 L4：均線位階（10 分）＋ 近 10 日三大法人買賣超（10 分）
+        let autoL4 = baseData ? baseData.l4 : (isETFCode ? 16 : 15);
+        let autoL4Tag = baseData ? baseData.l4Tag : (isETFCode ? '折溢價與持有紀律' : '均線區間整理');
+        let autoL4Desc = baseData ? baseData.l4Desc : (isETFCode ? '買進前確認折溢價在 0.5% 以內，並維持定期定額或分批紀律。' : '依據目前股價位階與流動性判定。');
+
+        if (liveMA20 !== null || liveMA60 !== null || liveInstNetLots !== null) {
+          let techScore = 6;
+          const techParts = [];
+          if (liveMA20 !== null && liveMA60 !== null && finalPrice > 0) {
+            if (finalPrice >= liveMA20 && liveMA20 >= liveMA60) {
+              techScore = 10;
+              techParts.push(`多頭排列（站穩 20MA ${liveMA20} / 60MA ${liveMA60}）`);
+            } else if (finalPrice >= liveMA60) {
+              techScore = 8;
+              techParts.push(`站穩季線 60MA (${liveMA60})、短線月線 (${liveMA20}) 震盪`);
+            } else if (finalPrice >= liveMA20) {
+              techScore = 6;
+              techParts.push(`季線下反彈站回月線 (${liveMA20})`);
+            } else {
+              techScore = 3;
+              techParts.push(`均線下方整理（月線 ${liveMA20} / 季線 ${liveMA60}）`);
+            }
+          } else if (liveMA20 !== null && finalPrice > 0) {
+            techScore = finalPrice >= liveMA20 ? 8 : 4;
+            techParts.push(finalPrice >= liveMA20 ? `站上 20MA (${liveMA20})` : `位於 20MA (${liveMA20}) 下方`);
+          }
+
+          let chipScore = 6;
+          if (liveInstNetLots !== null) {
+            if (liveInstNetLots >= 3000) chipScore = 10;
+            else if (liveInstNetLots >= 500) chipScore = 8;
+            else if (liveInstNetLots >= 0) chipScore = 6;
+            else if (liveInstNetLots >= -3000) chipScore = 4;
+            else chipScore = 2;
+            const sign = liveInstNetLots >= 0 ? '+' : '';
+            techParts.push(`近10日三大法人 ${sign}${liveInstNetLots.toLocaleString()} 張`);
+          }
+
+          autoL4 = Math.min(20, techScore + chipScore);
+          autoL4Tag = autoL4 >= 17 ? '均線多頭＋法人買超' : autoL4 >= 13 ? '位階平穩籌碼中性' : autoL4 >= 9 ? '震盪整理觀望' : '均線偏弱＋法人調節';
+          autoL4Desc = `【即時自動計算】${techParts.join('；')}。`;
+        }
 
         // 若為資料庫未收錄的 00 開頭 ETF，自動推斷 ETF 類型（如 B 結尾為債券型、L 結尾為槓桿型）
         let fallbackSector = isETFCode ? 'ETF · 主題 / 策略型' : '一般產業 / 綜合';
@@ -1404,30 +1514,31 @@
           sector: (baseData && baseData.sector) || fallbackSector,
           categoryKey: (baseData && baseData.categoryKey) || fallbackCatKey,
           etfSpec: (baseData && baseData.etfSpec) || (isETFCode ? '請確認配息頻率與內扣費用' : ''),
-          price: livePrice !== null ? livePrice : (baseData ? baseData.price : 0),
-          pe: !isETFCode ? (livePE !== null ? livePE : (baseData ? baseData.pe : 0)) : 0,
-          cost: baseData ? (baseData.cost || 0) : 0,
-          roe: baseData ? baseData.roe : 15.0,
-          gm: baseData ? baseData.gm : 20.0,
+          price: finalPrice,
+          pe: finalPE,
+          divYield: liveDivYield,
+          cost: baseData ? parseHoldingCost(baseData.cost) : null,
+          roe: baseData ? baseData.roe : null,
+          gm: baseData ? baseData.gm : null,
           yoy: finalYoY,
           ytdYoy: baseData ? baseData.ytdYoy : finalYoY,
           liquidity: baseData ? baseData.liquidity : 'high',
-          l1: baseData ? baseData.l1 : (isETFCode ? 23 : 22),
-          l1Tag: baseData ? baseData.l1Tag : (isETFCode ? '指數規則與費率檢視' : '獲利品質穩健'),
-          l1Desc: baseData ? baseData.l1Desc : (isETFCode ? '已帶入公開市價，請留意該 ETF 追蹤指數編製邏輯與內扣費用率。' : '已帶入基礎獲利指標。'),
+          l1: baseData ? baseData.l1 : (isETFCode ? 23 : 18),
+          l1Tag: baseData ? baseData.l1Tag : (isETFCode ? '指數規則與費率檢視' : 'ROE/毛利率待補'),
+          l1Desc: baseData ? baseData.l1Desc : (isETFCode ? '已帶入公開市價，請留意該 ETF 追蹤指數編製邏輯與內扣費用率。' : '公開 API 未提供單季 ROE 與毛利率（顯示 — 待補）；可點「貼上看盤文字解析」補齊以提升準確度。'),
           l2: autoL2,
           l2Tag: isETFCode
             ? (baseData ? baseData.l2Tag : '含息報酬與填息追蹤')
             : (liveYoY !== null ? (liveYoY >= 15 ? '高速成長延續' : liveYoY >= 5 ? '溫和穩健成長' : liveYoY >= 0 ? '短期過渡整理' : '衰退承壓') : (baseData ? baseData.l2Tag : '溫和穩健成長')),
           l2Desc: isETFCode
             ? (baseData ? baseData.l2Desc : '評估 ETF 應觀察長期含息總報酬與填息能力，而非單看高配息率。')
-            : (liveYoY !== null ? `最新單月營收 YoY ${liveYoY >= 0 ? '+' : ''}${liveYoY}%。` : (baseData ? baseData.l2Desc : '已帶入近期營收成長動能。')),
-          l3: baseData ? baseData.l3 : (isETFCode ? 20 : 19),
-          l3Tag: baseData ? baseData.l3Tag : (isETFCode ? '資產配置互補性檢視' : '產業趨勢追蹤'),
-          l3Desc: baseData ? baseData.l3Desc : (isETFCode ? '檢視與現有 009816 及月月配組合是否角色互補或高度重疊。' : '已帶入產業基本面與估值位階評估。'),
-          l4: baseData ? baseData.l4 : (isETFCode ? 16 : 15),
-          l4Tag: baseData ? baseData.l4Tag : (isETFCode ? '折溢價與持有紀律' : '均線區間整理'),
-          l4Desc: baseData ? baseData.l4Desc : (isETFCode ? '買進前確認折溢價在 0.5% 以內，並維持定期定額或分批紀律。' : '依據目前股價位階與流動性判定。'),
+            : (liveYoY !== null ? `【即時自動計算】最新單月營收 YoY ${liveYoY >= 0 ? '+' : ''}${liveYoY}%。` : (baseData ? baseData.l2Desc : '已帶入近期營收成長動能。')),
+          l3: autoL3,
+          l3Tag: autoL3Tag,
+          l3Desc: autoL3Desc,
+          l4: autoL4,
+          l4Tag: autoL4Tag,
+          l4Desc: autoL4Desc,
           catalystSummary: baseData ? baseData.catalystSummary : (isETFCode ? '已帶入公開市價，請依配置定位檢視持有或調整' : '已自動帶入公開數據，可輸入持有均價檢視定位')
         };
 
@@ -1485,12 +1596,12 @@
         modelBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-600';
         document.getElementById('l1-title').textContent = '獲利品質（30分）';
         document.getElementById('l2-title').textContent = '成長動能（25分）';
-        document.getElementById('l3-title').textContent = '產業催化劑（25分）';
-        document.getElementById('l4-title').textContent = '技術籌碼位階（20分）';
+        document.getElementById('l3-title').textContent = '估值與安全邊際（25分）';
+        document.getElementById('l4-title').textContent = '均線位階與法人籌碼（20分）';
         document.getElementById('bar-l1-name').textContent = 'L1 獲利品質（滿分 30）';
         document.getElementById('bar-l2-name').textContent = 'L2 成長動能（滿分 25）';
-        document.getElementById('bar-l3-name').textContent = 'L3 產業催化劑（滿分 25）';
-        document.getElementById('bar-l4-name').textContent = 'L4 技術趨勢與籌碼（滿分 20）';
+        document.getElementById('bar-l3-name').textContent = 'L3 估值與安全邊際（滿分 25）';
+        document.getElementById('bar-l4-name').textContent = 'L4 均線位階與籌碼（滿分 20）';
       }
 
       document.getElementById('in-code').value = data.code;
@@ -1501,7 +1612,8 @@
       document.getElementById('in-pe').value = isETF
         ? (data.etfSpec || '依指數規則運作')
         : (data.pe > 0 ? data.pe : '不適用');
-      document.getElementById('in-cost').value = data.cost > 0 ? data.cost : '';
+      const parsedCost = parseHoldingCost(data.cost);
+      document.getElementById('in-cost').value = parsedCost !== null ? String(parsedCost) : '';
 
       // 更新左側四層診斷卡片
       document.getElementById('l1-status-badge').textContent = data.l1Tag;
@@ -1573,7 +1685,7 @@
         etfSpec: TAIWAN_STOCK_DB[code]?.etfSpec || (isETF ? '已從看盤文字解析市價' : ''),
         price,
         pe: isETF ? 0 : pe,
-        cost: parseFloat(document.getElementById('in-cost').value) || 0,
+        cost: parseHoldingCost(document.getElementById('in-cost').value),
         roe,
         gm,
         yoy,
@@ -1602,7 +1714,7 @@
     }
 
     // 4. 實戰定位結論計算引擎（支援全類型 ETF 專屬配置邏輯 ＋ 個股規則引擎）
-    function computePositioning(data, userCostOverride = null) {
+    function computePositioning(data, userCostOverride = undefined) {
       const isETF = detectIsETF(data.code, data);
       const l1 = Number(data.l1) || 0;
       const l2 = Number(data.l2) || 0;
@@ -1612,14 +1724,14 @@
 
       const price = Number(data.price) || 0;
       const pe = Number(data.pe) || 0;
-      const cost = userCostOverride !== null ? Number(userCostOverride) : (Number(data.cost) || 0);
-      const hasCost = cost > 0 && price > 0;
-      const pnlPct = hasCost ? ((price - cost) / cost) * 100 : null;
-
-      let tagTitle = '';
-      let tagSubtitle = '';
-      let theme = 'indigo'; // emerald, indigo, amber, rose
-      let category = 'watch'; // action, watch, trim
+      const rawCost = userCostOverride !== undefined ? userCostOverride : data.cost;
+      const cost = parseHoldingCost(rawCost);
+      const hasCost = cost !== null;
+      const isZeroCost = cost === 0;
+      const pnlPct = hasCost && cost > 0 && price > 0 ? ((price - cost) / cost) * 100 : null;
+      const pnlLabel = isZeroCost
+        ? '零成本'
+        : (pnlPct !== null ? `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%` : '已持有');
       let actions = [];
       let risks = [];
 
@@ -1879,8 +1991,7 @@
     function evaluateCurrent() {
       const data = window._currentStock || TAIWAN_STOCK_DB['2330'];
       const isETF = detectIsETF(data.code, data);
-      const costInputVal = parseFloat(document.getElementById('in-cost').value);
-      const userCost = !isNaN(costInputVal) && costInputVal > 0 ? costInputVal : 0;
+      const userCost = parseHoldingCost(document.getElementById('in-cost').value);
       data.cost = userCost;
 
       // 更新產業 / ETF 類型校準提示框
@@ -1927,14 +2038,20 @@
       const holdingEl = document.getElementById('res-holding-info');
       const statusPill = document.getElementById('res-status-pill');
 
-      if (data.price > 0 && res.hasCost) {
-        const pnlColor = res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600';
-        const sign = res.pnlPct >= 0 ? '+' : '';
-        holdingEl.innerHTML = `市價 ${data.price} 元${midText} ｜ 持有均價 ${res.cost} 元（<span class="${pnlColor} font-bold">${sign}${res.pnlPct.toFixed(2)}%</span>）`;
-        statusPill.textContent = `已持有（${sign}${res.pnlPct.toFixed(1)}%）`;
-        statusPill.className = res.pnlPct >= 0
-          ? 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
-          : 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+      if (res.hasCost) {
+        if (res.cost === 0) {
+          holdingEl.innerHTML = `市價 ${data.price || '-'} 元${midText} ｜ 持有均價 0 元（<span class="text-emerald-600 font-bold">零成本持有</span>）`;
+          statusPill.textContent = '已持有 · 零成本';
+          statusPill.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        } else {
+          const pnlColor = res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600';
+          const sign = res.pnlPct >= 0 ? '+' : '';
+          holdingEl.innerHTML = `市價 ${data.price || '-'} 元${midText} ｜ 持有均價 ${res.cost} 元（<span class="${pnlColor} font-bold">${sign}${res.pnlPct.toFixed(2)}%</span>）`;
+          statusPill.textContent = `已持有（${sign}${res.pnlPct.toFixed(1)}%）`;
+          statusPill.className = res.pnlPct >= 0
+            ? 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
+            : 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+        }
       } else {
         holdingEl.innerHTML = `市價 ${data.price || '-'} 元${midText} ｜ <span class="text-slate-700 font-semibold">未持有（觀察中）</span>`;
         statusPill.textContent = '未持有 · 觀察中';
@@ -1946,9 +2063,11 @@
       if (isETF) {
         if (data.etfSpec) miniParts.push(data.etfSpec);
       } else {
-        if (data.roe !== undefined && data.roe !== '') miniParts.push(`ROE ${data.roe}%`);
-        if (data.gm > 0) miniParts.push(`毛利 ${data.gm}%`);
-        if (data.yoy !== undefined && data.yoy !== '') miniParts.push(`營收 ${Number(data.yoy) >= 0 ? '+' : ''}${data.yoy}%`);
+        if (data.roe !== undefined && data.roe !== null && data.roe !== '') miniParts.push(`ROE ${data.roe}%`);
+        else miniParts.push('ROE —');
+        if (data.gm !== undefined && data.gm !== null && data.gm > 0) miniParts.push(`毛利 ${data.gm}%`);
+        else miniParts.push('毛利 —');
+        if (data.yoy !== undefined && data.yoy !== null && data.yoy !== '') miniParts.push(`營收 ${Number(data.yoy) >= 0 ? '+' : ''}${data.yoy}%`);
       }
       document.getElementById('res-metrics-mini').textContent = miniParts.join(' · ');
 
@@ -2016,35 +2135,139 @@
         return;
       }
 
-      const costVal = parseFloat(document.getElementById('in-cost').value);
+      const parsedCost = parseHoldingCost(document.getElementById('in-cost').value);
       const item = {
         ...data,
-        cost: !isNaN(costVal) && costVal > 0 ? costVal : 0
+        cost: parsedCost
       };
 
       const idx = watchlist.findIndex(s => s.code === item.code);
+      const costText = parsedCost === null ? '未持有' : (parsedCost === 0 ? '0 元（零成本）' : `${parsedCost} 元`);
       if (idx >= 0) {
         watchlist[idx] = item;
-        showToast(`已更新 ${item.code} ${item.name}（持有均價：${item.cost > 0 ? item.cost + '元' : '未持有'}）`);
+        showToast(`已更新 ${item.code} ${item.name}（持有均價：${costText}）`);
       } else {
-        watchlist.unshift(item);
+        watchlist.push(item);
         showToast(`已將 ${item.code} ${item.name} 加入追蹤清單`);
       }
+      sortWatchlistByCode();
       saveStorage();
       renderWatchlist();
     }
+    // 渲染底部追蹤清單總表（5 欄寬敞版面、放大字體、預設依代號排序）
+    function renderWatchlist() {
+      const tbody = document.getElementById('watchlist-tbody');
+      sortWatchlistByCode();
+      document.getElementById('count-all').textContent = watchlist.length;
 
-    // 篩選控制
-    function setFilter(filterKey) {
-      currentFilter = filterKey;
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.className = 'filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-      });
-      const activeBtn = document.getElementById(`filter-${filterKey}`);
-      if (activeBtn) {
-        activeBtn.className = 'filter-btn px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white transition';
+      const badgeStyles = {
+        emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        indigo: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        amber: 'bg-amber-50 text-amber-800 border-amber-200',
+        rose: 'bg-rose-50 text-rose-800 border-rose-200'
+      };
+
+      const rows = watchlist
+        .map(item => ({ item, res: computePositioning(item, item.cost) }))
+        .filter(({ res }) => currentFilter === 'all' || res.category === currentFilter);
+
+      if (rows.length === 0) {
+        const emptyHint = watchlist.length === 0
+          ? '目前追蹤清單為空（0 筆）。可從上方搜尋個股或 ETF 代號後按「＋ 加入追蹤清單」，或點右上角「📥 匯入還原 (.json)」匯入備份。'
+          : '目前篩選條件下無符合標的，請切換上方篩選標籤。';
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-sm text-slate-400">${emptyHint}</td></tr>`;
+        return;
       }
+
+      tbody.innerHTML = rows.map(({ item, res }) => {
+        const isETF = detectIsETF(item.code, item);
+        const subMeta = isETF
+          ? (item.etfSpec || '')
+          : (item.pe > 0 ? 'PE ' + item.pe + '倍' : '');
+        const costLine = res.hasCost
+          ? (res.cost === 0
+            ? `均 0 (<span class="text-emerald-600 font-bold">零成本</span>)`
+            : `均 ${res.cost} (<span class="${res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${res.pnlPct >= 0 ? '+' : ''}${res.pnlPct.toFixed(1)}%</span>)`)
+          : `<span class="text-slate-400">未持有</span>`;
+
+        return `
+          <tr onclick="lookupStock('${item.code}', false)" class="hover:bg-slate-50/90 cursor-pointer transition align-top">
+            <td class="px-4 py-3.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900 text-sm sm:text-base">${item.code} ${item.name}</span>
+                ${isETF ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">ETF</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-1">${item.sector}${subMeta ? ' · ' + subMeta : ''}</div>
+            </td>
+            <td class="px-4 py-3.5 text-right whitespace-nowrap">
+              <div class="font-bold text-slate-900 text-sm sm:text-base">${item.price ? item.price + ' 元' : '-'}</div>
+              <div class="text-xs mt-1">${costLine}</div>
+            </td>
+            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-lg font-extrabold text-sm bg-slate-100 text-slate-800">${res.totalScore}</span>
+            </td>
+            <td class="px-4 py-3.5">
+              <span class="inline-block px-2.5 py-1 rounded-lg border text-xs sm:text-sm font-bold ${badgeStyles[res.theme]}">
+                ${res.tagTitle}
+              </span>
+              <div class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.catalystSummary || '-'}</div>
+            </td>
+            <td class="px-4 py-3.5 text-center whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="openEditCostModal('${item.code}')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                  ✏️ 編輯
+                </button>
+                <button onclick="deleteStock('${item.code}')" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition">
+                  移除
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 編輯追蹤清單中的持有均價彈窗控制
+    let _editingCode = null;
+    function openEditCostModal(code) {
+      const target = watchlist.find(item => item.code === code);
+      if (!target) return;
+      _editingCode = code;
+      document.getElementById('edit-cost-target').textContent = `${target.code} ${target.name}（目前市價：${target.price || '-'} 元）`;
+      const parsed = parseHoldingCost(target.cost);
+      const input = document.getElementById('edit-cost-input');
+      input.value = parsed !== null ? String(parsed) : '';
+      document.getElementById('edit-cost-modal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeEditCostModal() {
+      _editingCode = null;
+      document.getElementById('edit-cost-modal').classList.add('hidden');
+    }
+
+    function saveEditedCost() {
+      if (!_editingCode) return;
+      const target = watchlist.find(item => item.code === _editingCode);
+      if (!target) {
+        closeEditCostModal();
+        return;
+      }
+      const newCost = parseHoldingCost(document.getElementById('edit-cost-input').value);
+      target.cost = newCost;
+
+      // 若目前畫面上方顯示的也是這檔標的，同步更新其輸入框與定位結論
+      if (window._currentStock && window._currentStock.code === _editingCode) {
+        window._currentStock.cost = newCost;
+        document.getElementById('in-cost').value = newCost !== null ? String(newCost) : '';
+        evaluateCurrent();
+      }
+
+      saveStorage();
       renderWatchlist();
+      const label = newCost === null ? '未持有' : (newCost === 0 ? '0 元（零成本）' : `${newCost} 元`);
+      showToast(`已更新 ${target.code} ${target.name} 持有均價為 ${label}`);
+      closeEditCostModal();
     }
 
     // 渲染底部追蹤清單總表
@@ -2357,265 +2580,6 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('已匯出 CSV 報表');
-    }
-
-    // ==================== 分頁切換與每月10號營收快篩系統 ====================
-    function switchMainTab(tabKey) {
-      const evalView = document.getElementById('view-evaluator');
-      const scrView = document.getElementById('view-screener');
-      const evalBar = document.getElementById('evaluator-search-bar');
-      const btnEval = document.getElementById('tab-btn-evaluator');
-      const btnScr = document.getElementById('tab-btn-screener');
-
-      if (tabKey === 'screener') {
-        evalView.classList.add('hidden');
-        evalBar.classList.add('hidden');
-        scrView.classList.remove('hidden');
-        btnScr.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5';
-        btnEval.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5';
-      } else {
-        scrView.classList.add('hidden');
-        evalView.classList.remove('hidden');
-        evalBar.classList.remove('hidden');
-        btnEval.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-500 text-white shadow-xs transition flex items-center gap-1.5';
-        btnScr.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5';
-      }
-    }
-
-    async function loadScreenerSampleText() {
-      const btn = document.getElementById('btn-load-revenue-rank');
-      const spinner = document.getElementById('screener-spinner');
-      if (btn) btn.disabled = true;
-      if (spinner) spinner.classList.remove('hidden');
-
-      // 複製內建全市場個股池（排除 ETF），並保留各自真實的日均成交張數 avgVol
-      const candidates = Object.values(TAIWAN_STOCK_DB)
-        .filter(item => !item.isETF)
-        .map(s => ({ ...s }));
-
-      // 嘗試向證交所公開盤後行情端點抓取最新成交張數與收盤價（設定 2.5 秒逾時保護，失敗則無縫使用內建獨立數據）
-      let liveUpdatedCount = 0;
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (res.ok) {
-          const allMarket = await res.json();
-          if (Array.isArray(allMarket) && allMarket.length > 0) {
-            const marketMap = new Map(allMarket.map(row => [String(row.Code).trim(), row]));
-            candidates.forEach(item => {
-              const live = marketMap.get(item.code);
-              if (live) {
-                const closePrice = parseFloat(String(live.ClosingPrice || '').replace(/,/g, ''));
-                const tradeShares = parseInt(String(live.TradeVolume || '').replace(/,/g, ''), 10);
-                if (!isNaN(closePrice) && closePrice > 0) item.price = closePrice;
-                if (!isNaN(tradeShares) && tradeShares > 0) {
-                  item.avgVol = Math.max(1, Math.round(tradeShares / 1000));
-                }
-                liveUpdatedCount++;
-              }
-            });
-          }
-        }
-      } catch (e) {
-        // 離線或跨域限制時直接使用各股獨立內建的 avgVol、price 與營收 YoY
-      } finally {
-        if (btn) btn.disabled = false;
-        if (spinner) spinner.classList.add('hidden');
-      }
-
-      // 依單月營收 YoY 由高到低排序
-      const stockLines = candidates
-        .sort((a, b) => (b.yoy || 0) - (a.yoy || 0))
-        .map(s => {
-          const volEst = s.avgVol || (s.liquidity === 'low' ? 180 : s.liquidity === 'mid' ? 650 : 4500);
-          const yoyStr = `${s.yoy >= 0 ? '+' : ''}${s.yoy}%`;
-          return `${s.code} ${s.name} ${s.price} 營收${yoyStr} 毛利${s.gm}% ROE${s.roe}% 量${volEst}張`;
-        });
-
-      document.getElementById('screener-raw-input').value = stockLines.join('\n');
-      runMonthlyScreener();
-      if (liveUpdatedCount > 0) {
-        showToast(`已載入全市場 ${candidates.length} 檔營收排行（同步最新成交張數與股價）`);
-      } else {
-        showToast(`已載入全市場 ${candidates.length} 檔營收排行並完成過濾`);
-      }
-    }
-
-    function clearScreenerInput() {
-      document.getElementById('screener-raw-input').value = '';
-      document.getElementById('screener-result-tbody').innerHTML = `
-        <tr>
-          <td colspan="6" class="px-4 py-10 text-center text-slate-400">
-            已清空輸入框。請貼上本月營收初篩清單或點上方「⚡ 一鍵載入營收排行」執行海選。
-          </td>
-        </tr>`;
-      document.getElementById('scr-pass-badge').textContent = '通過 0 檔';
-      document.getElementById('scr-fail-badge').textContent = '淘汰 0 檔';
-      document.getElementById('screener-summary-text').textContent = '點擊上方「⚡ 一鍵載入營收排行」或貼上名單執行海選';
-    }
-
-    function runMonthlyScreener() {
-      const raw = document.getElementById('screener-raw-input').value.trim();
-      if (!raw) {
-        showToast('請先點選上方「⚡ 一鍵載入營收排行」或貼上初篩名單', true);
-        return;
-      }
-
-      const minYoY = parseFloat(document.getElementById('scr-min-yoy').value) || 15;
-      const minROE = parseFloat(document.getElementById('scr-min-roe').value) || 12;
-      const excludeCyclical = document.getElementById('scr-exclude-cyclical').checked;
-      const checkMinVol = document.getElementById('scr-min-vol').checked;
-
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const parsedRows = [];
-      const seenCodes = new Set();
-
-      lines.forEach(line => {
-        const codeMatch = line.match(/\b(00\d{2,4}[A-Z]?|\d{4})\b/);
-        if (!codeMatch) return;
-        const code = codeMatch[1].toUpperCase();
-        if (seenCodes.has(code)) return;
-        seenCodes.add(code);
-
-        const db = TAIWAN_STOCK_DB[code] || null;
-        const yoyMatch = line.match(/(?:營收|YoY|年增)[^\d\-+]*([+\-]?\d+(?:\.\d+)?)\s*%/i);
-        const gmMatch = line.match(/(?:毛利|毛利率)[^\d\-]*([\-]?\d+(?:\.\d+)?)\s*%/i);
-        const roeMatch = line.match(/(?:ROE)[^\d\-]*([\-]?\d+(?:\.\d+)?)\s*%/i);
-        const volMatch = line.match(/(?:量|成交量)[^\d]*([\d,]+)\s*張?/i);
-        const priceMatch = line.match(new RegExp(`${code}\\s+[\\u4e00-\\u9fa5A-Za-z0-9+\\-*]+\\s+(\\d+(?:\\.\\d+)?)`));
-
-        let name = db?.name || '';
-        if (!name) {
-          const nameMatch = line.match(new RegExp(`${code}\\s+([\\u4e00-\\u9fa5A-Za-z0-9+\\-*]{2,10})`));
-          name = nameMatch ? nameMatch[1] : `台股 ${code}`;
-        }
-
-        const price = priceMatch ? parseFloat(priceMatch[1]) : (db?.price || 0);
-        const yoy = yoyMatch ? parseFloat(yoyMatch[1]) : (db?.yoy ?? 0);
-        const gm = gmMatch ? parseFloat(gmMatch[1]) : (db?.gm ?? 0);
-        const roe = roeMatch ? parseFloat(roeMatch[1]) : (db?.roe ?? 0);
-        const vol = volMatch ? parseInt(volMatch[1].replace(/,/g, ''), 10) : (db?.avgVol || (db?.liquidity === 'low' ? 200 : 3000));
-        const categoryKey = db?.categoryKey || 'other';
-        const sector = db?.sector || '一般產業 / 綜合';
-
-        // 執行四層漏斗海選規則檢核
-        const failReasons = [];
-        if (excludeCyclical && (categoryKey === 'cyclical' || categoryKey === 'construction')) {
-          failReasons.push('傳產/營建循環股（不符合轉型主軸）');
-        }
-        if (checkMinVol && vol < 1000) {
-          failReasons.push(`日均量僅 ${vol} 張（低流動性陷阱）`);
-        }
-        if (yoy < minYoY) {
-          failReasons.push(`營收 YoY ${yoy >= 0 ? '+' : ''}${yoy}%（低於 ${minYoY}% 門檻）`);
-        }
-        if (roe > 0 && roe < minROE) {
-          failReasons.push(`ROE ${roe}%（低於 ${minROE}% 門檻）`);
-        }
-
-        const passed = failReasons.length === 0;
-        parsedRows.push({
-          code, name, price, yoy, gm, roe, vol, sector, passed, failReasons,
-          rawParsed: {
-            isETF: detectIsETF(code, db),
-            code,
-            name,
-            sector,
-            categoryKey,
-            price,
-            pe: db?.pe || 0,
-            cost: 0,
-            roe: roe || 15,
-            gm: gm || 20,
-            yoy,
-            ytdYoy: yoy,
-            liquidity: vol < 1000 ? 'low' : 'high',
-            l1: roe >= 25 ? 28 : roe >= 15 ? 24 : 18,
-            l1Tag: roe >= 15 ? '穩健獲利品質' : '獲利水準普通',
-            l1Desc: `ROE ${roe}%、毛利率 ${gm}%（來自每月10號營收快篩匯入）。`,
-            l2: yoy >= 25 ? 24 : yoy >= 15 ? 21 : 16,
-            l2Tag: yoy >= 15 ? '高速成長延續' : '成長動能平緩',
-            l2Desc: `單月營收 YoY ${yoy >= 0 ? '+' : ''}${yoy}%。`,
-            l3: db?.l3 || 20,
-            l3Tag: db?.l3Tag || '營收動能催化追蹤',
-            l3Desc: db?.l3Desc || '符合每月10號營收雙位數成長篩選條件。',
-            l4: db?.l4 || 16,
-            l4Tag: db?.l4Tag || '均線與量能達標',
-            l4Desc: `日均成交量約 ${vol.toLocaleString()} 張，流動性充足。`,
-            catalystSummary: db?.catalystSummary || `每月10號營收快篩入選（營收 ${yoy >= 0 ? '+' : ''}${yoy}% / ROE ${roe}%）`
-          }
-        });
-      });
-
-      // 通過的排在前面，淘汰的排在後面
-      parsedRows.sort((a, b) => (a.passed === b.passed ? b.yoy - a.yoy : a.passed ? -1 : 1));
-      window._screenerResults = parsedRows;
-
-      const passCount = parsedRows.filter(r => r.passed).length;
-      const failCount = parsedRows.length - passCount;
-      document.getElementById('scr-pass-badge').textContent = `通過 ${passCount} 檔`;
-      document.getElementById('scr-fail-badge').textContent = `淘汰 ${failCount} 檔`;
-      document.getElementById('screener-summary-text').textContent =
-        `共解析 ${parsedRows.length} 檔標的，篩出 ${passCount} 檔符合超額報酬條件的精英股`;
-
-      const tbody = document.getElementById('screener-result-tbody');
-      if (parsedRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">未偵測到有效的 4 碼股票代號，請確認貼上內容格式。</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = parsedRows.map((row, idx) => {
-        const rowBg = row.passed ? 'bg-emerald-50/35 hover:bg-emerald-50/70' : 'bg-white hover:bg-slate-50 opacity-75';
-        const statusHtml = row.passed
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ 通過四層海選</span><div class="text-[11px] text-slate-500 mt-0.5">日均量約 ${row.vol.toLocaleString()} 張</div>`
-          : `<div class="space-y-0.5">${row.failReasons.map(r => `<div class="text-rose-600 font-medium">✕ ${r}</div>`).join('')}</div>`;
-
-        return `
-          <tr class="${rowBg} transition">
-            <td class="px-3.5 py-3 whitespace-nowrap">
-              <div class="font-bold text-slate-900">${row.code} ${row.name}</div>
-              <div class="text-[11px] text-slate-400">${row.sector}</div>
-            </td>
-            <td class="px-3.5 py-3 whitespace-nowrap text-right font-semibold text-slate-700">
-              ${row.price ? row.price + ' 元' : '-'}
-            </td>
-            <td class="px-3.5 py-3 whitespace-nowrap text-right font-bold ${row.yoy >= minYoY ? 'text-emerald-600' : 'text-slate-500'}">
-              ${row.yoy >= 0 ? '+' : ''}${row.yoy}%
-            </td>
-            <td class="px-3.5 py-3 whitespace-nowrap text-right text-slate-600">
-              <div>ROE ${row.roe || '-'}%</div>
-              <div class="text-[11px] text-slate-400">毛利 ${row.gm || '-'}%</div>
-            </td>
-            <td class="px-3.5 py-3 text-xs">
-              ${statusHtml}
-            </td>
-            <td class="px-3.5 py-3 whitespace-nowrap text-center">
-              <button onclick="sendScreenerRowToEvaluator(${idx})"
-                class="px-2.5 py-1 rounded-lg text-xs font-bold ${row.passed ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 text-slate-700 hover:bg-slate-300'} transition">
-                送入定位 →
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      showToast(`海選完成：篩出 ${passCount} 檔精英股，淘汰 ${failCount} 檔`);
-    }
-
-    function sendScreenerRowToEvaluator(idx) {
-      const item = window._screenerResults?.[idx];
-      if (!item) return;
-      switchMainTab('evaluator');
-      if (TAIWAN_STOCK_DB[item.code]) {
-        lookupStock(item.code, true, true);
-      } else {
-        window._currentStock = item.rawParsed;
-        populateReadonlyUI(item.rawParsed);
-        recordRecentSearch(item.code, item.name);
-        showToast(`已將 ${item.code} ${item.name} 送入四層漏斗深度定位`);
-      }
     }
 
     // ==================== 近期查詢、本機儲存與初始化 ====================
