@@ -1738,6 +1738,10 @@
       const pnlLabel = isZeroCost
         ? '零成本'
         : (pnlPct !== null ? `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%` : '已持有');
+      let tagTitle = '';
+      let tagSubtitle = '';
+      let theme = 'indigo';
+      let category = 'watch';
       let actions = [];
       let risks = [];
 
