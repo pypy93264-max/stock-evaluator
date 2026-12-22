@@ -55,29 +55,31 @@
       </div>
 
       <!-- 代號快速搜尋列與近期查詢 -->
-      <div id="evaluator-search-bar" class="space-y-2.5 pt-2 border-t border-slate-800/80">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <div class="relative flex-1 max-w-md flex items-center gap-2">
-            <input id="quick-search-input" type="text" placeholder="輸入台股個股或 ETF 代號（如 2330、009816、6669）..."
-              onkeydown="if(event.key==='Enter') handleQuickLookup()"
-              class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
-            <button onclick="handleQuickLookup()"
-              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0 flex items-center gap-1.5">
-              <span>查詢帶入</span>
-              <span id="search-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+      <div id="evaluator-search-bar" class="pt-2 border-t border-slate-800/80">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <div class="relative w-full sm:w-80 flex items-center gap-2">
+              <input id="quick-search-input" type="text" placeholder="輸入個股或 ETF 代號"
+                onkeydown="if(event.key==='Enter') handleQuickLookup()"
+                class="w-full min-w-[180px] px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+              <button onclick="handleQuickLookup()"
+                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0 flex items-center gap-1.5">
+                <span>查詢帶入</span>
+                <span id="search-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              </button>
+            </div>
+            <button onclick="togglePasteParserModal()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition shrink-0">
+              📋 貼上看盤文字解析
             </button>
           </div>
-          <button onclick="togglePasteParserModal()"
-            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition shrink-0">
-            📋 貼上看盤文字解析
-          </button>
-        </div>
 
-        <!-- 近期查詢動態紀錄列（最多保留近 5 筆） -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-medium text-slate-400 mr-1">近期查詢：</span>
-          <div id="recent-searches-container" class="flex flex-wrap items-center gap-1.5">
-            <!-- 動態渲染近 5 筆查詢紀錄 -->
+          <!-- 近期查詢動態紀錄列（最多保留近 5 筆，桌機版靠右併入同一行） -->
+          <div class="flex flex-wrap items-center gap-1.5 lg:border-l lg:border-slate-700/80 lg:pl-3">
+            <span class="text-[11px] font-medium text-slate-400 mr-1 shrink-0">近期查詢：</span>
+            <div id="recent-searches-container" class="flex flex-wrap items-center gap-1.5">
+              <!-- 動態渲染近 5 筆查詢紀錄 -->
+            </div>
           </div>
         </div>
       </div>
@@ -415,11 +417,11 @@
         <table class="w-full divide-y divide-slate-200 text-sm">
           <thead class="bg-slate-50 text-xs sm:text-sm font-bold text-slate-600">
             <tr>
-              <th class="px-4 py-3.5 text-left">標的 / 屬性</th>
-              <th class="px-4 py-3.5 text-right">市價 / 持有均價</th>
-              <th class="px-3 py-3.5 text-center">總分</th>
+              <th class="px-4 py-3.5 text-left whitespace-nowrap">標的 / 屬性</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">市價 / 持有均價</th>
+              <th class="px-3 py-3.5 text-center whitespace-nowrap">總分</th>
               <th class="px-4 py-3.5 text-left">實戰定位結論 / 摘要</th>
-              <th class="px-4 py-3.5 text-center">操作</th>
+              <th class="px-4 py-3.5 text-center whitespace-nowrap">操作</th>
             </tr>
           </thead>
           <tbody id="watchlist-tbody" class="divide-y divide-slate-100 bg-white text-sm">
@@ -2270,81 +2272,27 @@
       closeEditCostModal();
     }
 
-    // 渲染底部追蹤清單總表
-    function renderWatchlist() {
-      const tbody = document.getElementById('watchlist-tbody');
-      document.getElementById('count-all').textContent = watchlist.length;
-
-      const badgeStyles = {
-        emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        indigo: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-        amber: 'bg-amber-50 text-amber-800 border-amber-200',
-        rose: 'bg-rose-50 text-rose-800 border-rose-200'
-      };
-
-      const rows = watchlist
-        .map(item => ({ item, res: computePositioning(item, item.cost) }))
-        .filter(({ res }) => currentFilter === 'all' || res.category === currentFilter);
-
-      if (rows.length === 0) {
-        const emptyHint = watchlist.length === 0
-          ? '目前追蹤清單為空（0 筆）。可從上方搜尋個股或 ETF 代號後按「＋ 加入追蹤清單」，或點右上角「📥 匯入還原 (.json)」匯入備份。'
-          : '目前篩選條件下無符合標的，請切換上方篩選標籤。';
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-xs text-slate-400">${emptyHint}</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(({ item, res }) => {
-        const isETF = detectIsETF(item.code, item);
-        const subMeta = isETF
-          ? (item.etfSpec || '')
-          : (item.pe > 0 ? '本益比 ' + item.pe + '倍' : '');
-        const pnlText = res.hasCost
-          ? `<span class="${res.pnlPct >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-semibold">${res.pnlPct >= 0 ? '+' : ''}${res.pnlPct.toFixed(1)}%</span>`
-          : `<span class="text-slate-400">未持有</span>`;
-
-        return `
-          <tr onclick="lookupStock('${item.code}', false)" class="hover:bg-slate-50/90 cursor-pointer transition">
-            <td class="px-4 py-3 whitespace-nowrap">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-slate-900">${item.code} ${item.name}</span>
-                ${isETF ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">ETF</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-400">${subMeta}</div>
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-600">
-              ${item.sector}
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap text-right text-xs">
-              <div class="font-semibold text-slate-800">${item.price ? item.price + ' 元' : '-'}</div>
-              <div>${item.cost > 0 ? '均 ' + item.cost + ' (' + pnlText + ')' : pnlText}</div>
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap text-center">
-              <span class="inline-block px-2 py-0.5 rounded-md font-extrabold text-xs bg-slate-100 text-slate-800">${res.totalScore}</span>
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap">
-              <span class="inline-block px-2.5 py-1 rounded-lg border text-xs font-bold ${badgeStyles[res.theme]}">
-                ${res.tagTitle}
-              </span>
-            </td>
-            <td class="px-4 py-3 text-xs text-slate-600 max-w-xs truncate" title="${item.catalystSummary || ''}">
-              ${item.catalystSummary || '-'}
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap text-center" onclick="event.stopPropagation()">
-              <button onclick="deleteStock('${item.code}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 transition">
-                移除
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     function deleteStock(code) {
       watchlist = watchlist.filter(item => item.code !== code);
       saveStorage();
       renderWatchlist();
       showToast(`已從追蹤清單移除 ${code}`);
+    }
+
+    // 切換追蹤清單定位篩選標籤
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      const buttons = ['all', 'action', 'watch', 'trim'];
+      buttons.forEach(key => {
+        const btn = document.getElementById(`filter-${key}`);
+        if (!btn) return;
+        if (key === filterKey) {
+          btn.className = 'filter-btn px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+      renderWatchlist();
     }
 
     // 兩段式防呆確認：清空清單（完全清空為 0 筆，不再自動塞回預設股）
