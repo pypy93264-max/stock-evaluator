@@ -173,81 +173,6 @@
         <!-- 產業 / ETF 類型指標校準動態提示區 -->
         <div id="sector-calibration-box" class="rounded-xl p-3 text-xs border leading-relaxed"></div>
 
-        <!-- 四層漏斗診斷卡片區 -->
-        <div class="space-y-3 pt-1">
-          <div class="flex items-center justify-between">
-            <h3 id="sec2-title" class="text-xs font-bold uppercase tracking-wider text-slate-500">2. 四層漏斗評估明細（滿分 100 分）</h3>
-            <span id="model-type-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">個股評估模型</span>
-          </div>
-
-          <!-- 第一層（30分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L1</span>
-                <span id="l1-title" class="text-xs sm:text-sm font-bold text-slate-800">獲利品質（30分）</span>
-                <span id="l1-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高ROE高毛利</span>
-              </div>
-              <span id="l1-score-text" class="text-sm font-extrabold text-indigo-600">29 / 30</span>
-            </div>
-            <p id="l1-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              近四季 ROE 38.2%、毛利率 66.4%，具頂尖定價權與高資本回報。
-            </p>
-          </div>
-
-          <!-- 第二層（25分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L2</span>
-                <span id="l2-title" class="text-xs sm:text-sm font-bold text-slate-800">成長動能（25分）</span>
-                <span id="l2-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高速成長延續</span>
-              </div>
-              <span id="l2-score-text" class="text-sm font-extrabold text-indigo-600">24 / 25</span>
-            </div>
-            <p id="l2-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              近月營收 YoY +63.5%、累計 +48.2%，AI 與 HPC 需求強勁。
-            </p>
-          </div>
-
-          <!-- 第三層（25分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L3</span>
-                <span id="l3-title" class="text-xs sm:text-sm font-bold text-slate-800">估值與安全邊際（25分）</span>
-                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">自動估值評分</span>
-              </div>
-              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">20 / 25</span>
-            </div>
-            <p id="l3-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              自動依最新本益比（PE）與現金殖利率計算估值安全邊際。
-            </p>
-          </div>
-
-          <!-- 第四層（20分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L4</span>
-                <span id="l4-title" class="text-xs sm:text-sm font-bold text-slate-800">均線位階與法人籌碼（20分）</span>
-                <span id="l4-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-100 text-sky-800 border border-sky-200">均線＋籌碼自動算</span>
-              </div>
-              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
-            </div>
-            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              自動抓取近 90 日收盤價計算 20MA／60MA，並統計近 10 日三大法人買賣超張數。
-            </p>
-          </div>
-        </div>
-              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
-            </div>
-            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              長線均線維持多頭，短線高檔震盪消化籌碼，流動性極佳。
-            </p>
-          </div>
-        </div>
-
         <!-- 儲存至本機追蹤清單按鈕 -->
         <div class="pt-1 flex items-center justify-end border-t border-slate-100">
           <button onclick="saveToWatchlist()"
@@ -257,7 +182,7 @@
         </div>
       </section>
 
-      <!-- 右側欄：實戰定位結論儀表板 (5 欄) -->
+      <!-- 右側欄：實戰定位結論儀表板 ＋ 四層漏斗評估明細 (5 欄) -->
       <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 sticky top-24">
         <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
@@ -363,204 +288,145 @@
             <!-- 動態產生 -->
           </ul>
         </div>
+
+        <!-- 四層漏斗診斷卡片區（移至右側欄，平衡左右版面高度） -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h3 id="sec2-title" class="text-xs font-bold uppercase tracking-wider text-slate-500">2. 四層漏斗評估明細（滿分 100 分）</h3>
+            <span id="model-type-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">個股評估模型</span>
+          </div>
+
+          <!-- 第一層（30分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L1</span>
+                <span id="l1-title" class="text-xs sm:text-sm font-bold text-slate-800">獲利品質（30分）</span>
+                <span id="l1-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高ROE高毛利</span>
+              </div>
+              <span id="l1-score-text" class="text-sm font-extrabold text-indigo-600">29 / 30</span>
+            </div>
+            <p id="l1-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              近四季 ROE 38.2%、毛利率 66.4%，具頂尖定價權與高資本回報。
+            </p>
+          </div>
+
+          <!-- 第二層（25分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L2</span>
+                <span id="l2-title" class="text-xs sm:text-sm font-bold text-slate-800">成長動能（25分）</span>
+                <span id="l2-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高速成長延續</span>
+              </div>
+              <span id="l2-score-text" class="text-sm font-extrabold text-indigo-600">24 / 25</span>
+            </div>
+            <p id="l2-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              近月營收 YoY +63.5%、累計 +48.2%，AI 與 HPC 需求強勁。
+            </p>
+          </div>
+
+          <!-- 第三層（25分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L3</span>
+                <span id="l3-title" class="text-xs sm:text-sm font-bold text-slate-800">估值與安全邊際（25分）</span>
+                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">自動估值評分</span>
+              </div>
+              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">20 / 25</span>
+            </div>
+            <p id="l3-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              自動依最新本益比（PE）與現金殖利率計算估值安全邊際。
+            </p>
+          </div>
+
+          <!-- 第四層（20分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L4</span>
+                <span id="l4-title" class="text-xs sm:text-sm font-bold text-slate-800">均線位階與法人籌碼（20分）</span>
+                <span id="l4-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-100 text-sky-800 border border-sky-200">均線＋籌碼自動算</span>
+              </div>
+              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
+            </div>
+            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              自動抓取近 90 日收盤價計算 20MA／60MA，並統計近 10 日三大法人買賣超張數。
+            </p>
+          </div>
+        </div>
       </section>
     </div>
 
-    <!-- 下半部：我的追蹤清單總表 -->
+    <!-- 下半部：3. 我的追蹤清單（完整恢復） -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">3. 我的追蹤清單（點擊列可載入上方檢視）</h2>
-        </div>
-
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <h2 class="text-base font-bold text-slate-900">3. 我的追蹤清單（點擊列可載入上方檢視）</h2>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="exportJSON()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition">
+          <button onclick="exportJSON()"
+            class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
             📤 匯出備份 (.json)
           </button>
-          <button onclick="triggerImportJSON()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition">
+          <button onclick="triggerImportJSON()"
+            class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
             📥 匯入還原 (.json)
           </button>
-          <input id="import-json-input" type="file" accept=".json,application/json" onchange="handleImportJSONFile(event)" class="hidden" />
-          <button onclick="exportCSV()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
+          <button onclick="exportCSV()"
+            class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition">
             📊 匯出 CSV
           </button>
-          <button id="btn-clear-list" onclick="handleClearWatchlist()" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 transition">
+          <button id="btn-clear-list" onclick="handleClearWatchlist()"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 transition">
             🗑️ 清空清單
           </button>
-          <button id="btn-load-sample" onclick="handleLoadSampleWatchlist()" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 transition">
+          <button id="btn-load-sample" onclick="handleLoadSampleWatchlist()"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 transition">
             ↺ 載入範例
           </button>
         </div>
       </div>
 
-      <!-- 定位標籤篩選列 -->
+      <!-- 定位篩選列 -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-slate-500">定位篩選：</span>
-        <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white">全部 (<span id="count-all">0</span>)</button>
-        <button onclick="setFilter('action')" id="filter-action" class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">續抱修復 / 值得追蹤</button>
-        <button onclick="setFilter('watch')" id="filter-watch" class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">風向球 / 觀察備選</button>
-        <button onclick="setFilter('trim')" id="filter-trim" class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">逢反彈調節 / 精簡名單</button>
+        <span class="text-xs font-medium text-slate-500 mr-1">定位篩選：</span>
+        <button id="filter-all" onclick="setFilter('all')"
+          class="filter-btn px-3 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white transition">
+          全部 (<span id="count-all">0</span>)
+        </button>
+        <button id="filter-action" onclick="setFilter('action')"
+          class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          續抱修復 / 值得追蹤
+        </button>
+        <button id="filter-watch" onclick="setFilter('watch')"
+          class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          風向球 / 觀察備選
+        </button>
+        <button id="filter-trim" onclick="setFilter('trim')"
+          class="filter-btn px-3 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          逢反彈調節 / 精簡名單
+        </button>
       </div>
 
-      <!-- 響應式表格 -->
+      <!-- 追蹤清單表格（5 欄寬敞版面） -->
       <div class="overflow-x-auto rounded-xl border border-slate-200">
-      <!-- 響應式表格（免橫向捲動、放大字體） -->
-      <div class="overflow-x-auto rounded-xl border border-slate-200">
-        <table class="w-full divide-y divide-slate-200 text-sm">
-          <thead class="bg-slate-50 text-xs sm:text-sm font-bold text-slate-600">
-            <tr>
-              <th class="px-4 py-3.5 text-left whitespace-nowrap">標的 / 屬性</th>
-              <th class="px-4 py-3.5 text-right whitespace-nowrap">市價 / 持有均價</th>
-              <th class="px-3 py-3.5 text-center whitespace-nowrap">總分</th>
-              <th class="px-4 py-3.5 text-left">實戰定位結論 / 摘要</th>
-              <th class="px-4 py-3.5 text-center whitespace-nowrap">操作</th>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+              <th class="px-4 py-3 whitespace-nowrap">標的 / 屬性</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">市價 / 持有均價</th>
+              <th class="px-3 py-3 text-center whitespace-nowrap">總分</th>
+              <th class="px-4 py-3">實戰定位結論 / 摘要</th>
+              <th class="px-4 py-3 text-center whitespace-nowrap">操作</th>
             </tr>
           </thead>
-          <tbody id="watchlist-tbody" class="divide-y divide-slate-100 bg-white text-sm">
-            <!-- 動態渲染 -->
+          <tbody id="watchlist-tbody" class="divide-y divide-slate-100 text-sm">
+            <!-- 由 renderWatchlist() 動態渲染 -->
           </tbody>
         </table>
       </div>
     </section>
-    </div>
-
-    <!-- ==================== 分頁二：每月10號營收快篩（30分鐘工作台） ==================== -->
-    <div id="view-screener" class="hidden space-y-6">
-      <!-- 頂部說明與 30 分鐘步驟導覽 -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigo-600 text-white">每月 11～15 號執行</span>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">30 分鐘超額報酬營收快篩工作台</h2>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">從看盤網站複製初篩名單貼上，或直接一鍵載入內建庫營收排行進行自動海選</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-load-revenue-rank" onclick="loadScreenerSampleText()"
-              class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
-              <span>⚡ 一鍵載入營收排行</span>
-              <span id="screener-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 四步驟檢核清單（可勾選追蹤進度） -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition">
-            <input type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">步驟 1：初篩成長動能 (10分)</div>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">單月營收 YoY &gt; 15%、累計 YoY &gt; 10%、創12個月新高、日均量 &gt; 1000張</p>
-            </div>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition">
-            <input type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">步驟 2：核對獲利品質 (10分)</div>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">毛利率優於去年同期、營業利益率為正且上升、近四季 ROE &gt; 15%</p>
-            </div>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition">
-            <input type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">步驟 3：趨勢與籌碼確認 (5分)</div>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">股價站穩季線(60MA)與年線(240MA)之上，近10日投信或外資淨買超</p>
-            </div>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition">
-            <input type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
-            <div class="text-xs">
-              <div class="font-bold text-slate-800">步驟 4：個人紀律守則 (5分)</div>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">排除傳產/營建循環股、確認前瞻本益比未透支、單檔不超總資產 8%</p>
-            </div>
-          </label>
-        </div>
-      </section>
-
-      <!-- 批次貼上與過濾條件控制區 -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">1. 貼上初篩名單或輸入代號清單</h3>
-            <button onclick="clearScreenerInput()" class="text-xs text-slate-400 hover:text-slate-600">清空內容</button>
-          </div>
-          <p class="text-xs text-slate-500 leading-relaxed">
-            可直接從 Excel、Goodinfo 或看盤軟體整段複製貼上（支援「代號 名稱 股價 營收YoY% 毛利率% ROE% 成交張數」格式，或每行一檔代號自動比對內建庫）。
-          </p>
-          <textarea id="screener-raw-input" rows="9"
-            placeholder="貼上範例（每行一檔，空格或 Tab 分隔皆可）：&#10;2330 台積電 2000 營收+63.5% 毛利66.4% ROE38.2% 量45000張&#10;6669 緯穎 1395 營收+12.0% 毛利10.8% ROE29.4% 量2800張&#10;3036 文曄 115 營收+38.5% 毛利4.6% ROE12.4% 量12500張&#10;2542 興富發 39.4 營收+45.0% 毛利28.5% ROE13.5% 量8500張"
-            class="w-full p-3 text-xs font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none leading-relaxed"></textarea>
-
-          <!-- 自動濾網門檻設定 -->
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
-            <div class="text-xs font-bold text-slate-700">自動淘汰門檻設定</div>
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div>
-                <label class="block text-slate-500 mb-1">單月營收 YoY 下限 (%)</label>
-                <input id="scr-min-yoy" type="number" value="15"
-                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800" />
-              </div>
-              <div>
-                <label class="block text-slate-500 mb-1">最低 ROE 門檻 (%)</label>
-                <input id="scr-min-roe" type="number" value="12"
-                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800" />
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-3 pt-1 text-xs text-slate-700">
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input id="scr-exclude-cyclical" type="checkbox" checked class="rounded text-indigo-600" />
-                <span>自動排除傳產／營建循環股</span>
-              </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input id="scr-min-vol" type="checkbox" checked class="rounded text-indigo-600" />
-                <span>排除日均量 &lt; 1,000 張冷門股</span>
-              </label>
-            </div>
-          </div>
-
-          <button onclick="runMonthlyScreener()"
-            class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
-            🚀 執行 30 分鐘自動海選過濾
-          </button>
-        </div>
-
-        <!-- 右側：海選過濾結果面板 -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">2. 海選過濾結果與淘汰原因診斷</h3>
-              <p id="screener-summary-text" class="text-xs text-slate-500 mt-0.5">貼上名單後點擊左側「執行海選過濾」查看精英股</p>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <span id="scr-pass-badge" class="px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">通過 0 檔</span>
-              <span id="scr-fail-badge" class="px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-600">淘汰 0 檔</span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="min-w-full divide-y divide-slate-200 text-xs">
-              <thead class="bg-slate-50 font-bold text-slate-600">
-                <tr>
-                  <th class="px-3.5 py-2.5 text-left">代號 / 名稱</th>
-                  <th class="px-3.5 py-2.5 text-right">市價</th>
-                  <th class="px-3.5 py-2.5 text-right">營收 YoY</th>
-                  <th class="px-3.5 py-2.5 text-right">ROE / 毛利</th>
-                  <th class="px-3.5 py-2.5 text-left">快篩判定與淘汰原因</th>
-                  <th class="px-3.5 py-2.5 text-center">深度定位</th>
-                </tr>
-              </thead>
-              <tbody id="screener-result-tbody" class="divide-y divide-slate-100 bg-white">
-                <tr>
-                  <td colspan="6" class="px-4 py-10 text-center text-slate-400">
-                    尚未執行快篩。可點上方「⚡ 一鍵載入營收排行」自動載入全市場主流候選池並過濾。
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
 
