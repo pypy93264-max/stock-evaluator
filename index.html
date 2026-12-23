@@ -1127,6 +1127,24 @@
         l3: 15, l3Tag: '規模較小且受限內需市場', l3Desc: '餐飲業受食材與人力成本上升影響，成長天花板有限。',
         l4: 9, l4Tag: '日均量僅百餘張極冷門', l4Desc: '日均成交量僅約 145 張，流動性嚴重不足，大部位進出容易滑價。',
         catalystSummary: '基本面雖達標但日均成交量僅 145 張，海選自動依低流動性門檻淘汰'
+      },
+      '6266': {
+        isETF: false, code: '6266', name: '泰詠', sector: '電子通路', categoryKey: 'channel',
+        price: 38.5, pe: 11.2, roe: 14.5, gm: 14.8, yoy: 8.5, ytdYoy: 7.2, avgVol: 450, liquidity: 'mid',
+        l1: 21, l1Tag: 'EMS代工獲利穩健', l1Desc: '專注利基型 EMS 電子製造服務（工控、車用、安控與網通板卡），獲利表現與配息率皆屬穩健。',
+        l2: 18, l2Tag: '溫和穩健成長', l2Desc: '隨客戶庫存去化結束，工控與車用等利基型板卡訂單溫和回溫。',
+        l3: 20, l3Tag: '高殖利率防禦保護', l3Desc: '具備低本益比與高現金殖利率雙重防禦，下檔支撐相對扎實。',
+        l4: 14, l4Tag: '量能偏溫和區間整理', l4Desc: '屬中小型利基代工廠，成交量相對溫和，進出建議採用限價單。',
+        catalystSummary: '利基型 EMS 電子代工，車用/工控板卡支撐穩定獲利與高配息，具下檔防禦力'
+      },
+      '8942': {
+        isETF: false, code: '8942', name: '森鉅', sector: '傳統製造', categoryKey: 'cyclical',
+        price: 68.0, pe: 12.5, roe: 12.0, gm: 32.5, yoy: -2.0, ytdYoy: -1.5, avgVol: 320, liquidity: 'mid',
+        l1: 20, l1Tag: '鋼鋁複合板高毛利', l1Desc: '為北美貨櫃車體鋼鋁複合板龍頭，具規模與成本優勢，毛利率長期維持高檔水準。',
+        l2: 14, l2Tag: '北美貨車週期整理', l2Desc: '營運高度連動北美貨櫃車體汰換週期，短線隨景氣與拉貨節奏處於整理期。',
+        l3: 17, l3Tag: '高息防禦但受景氣循環影響', l3Desc: '具備穩定配息保護，但屬傳統製造景氣循環股，缺乏獨立於景氣之外的高成長催化劑。',
+        l4: 13, l4Tag: '中小型股量能較淡', l4Desc: '日均成交量偏低，股價多呈區間震盪整理。',
+        catalystSummary: '北美貨櫃車複合板龍頭、毛利率佳但受景氣循環牽動，具高息防禦但量能偏淡'
       }
     };
 
@@ -1403,7 +1421,28 @@
           l4: autoL4,
           l4Tag: autoL4Tag,
           l4Desc: autoL4Desc,
-          catalystSummary: baseData ? baseData.catalystSummary : (isETFCode ? '已帶入公開市價，請依配置定位檢視持有或調整' : '已自動帶入公開數據，可輸入持有均價檢視定位')
+          catalystSummary: (() => {
+            if (baseData && baseData.catalystSummary) return baseData.catalystSummary;
+            if (isETFCode) {
+              return `ETF ${cleanCode}：${autoL4Tag}，買進前留意即時折溢價與內扣費率，依核心配置紀律操作`;
+            }
+            const parts = [];
+            if (finalPE > 0 && finalPE <= 14) parts.push(`本益比偏低(${finalPE}倍)具估值防禦`);
+            else if (finalPE > 14 && finalPE <= 22) parts.push(`本益比(${finalPE}倍)區間合理`);
+            else if (finalPE > 22) parts.push(`本益比偏高(${finalPE}倍)留意估值波動`);
+
+            if (liveDivYield !== null && liveDivYield >= 4.5) parts.push(`高殖利率(${liveDivYield.toFixed(1)}%)保護`);
+
+            if (liveYoY !== null) {
+              if (liveYoY >= 20) parts.push(`營收高速成長(+${liveYoY}%)`);
+              else if (liveYoY >= 5) parts.push(`營收溫和擴張(+${liveYoY}%)`);
+              else if (liveYoY >= 0) parts.push(`營收持平整理(+${liveYoY}%)`);
+              else parts.push(`營收衰退承壓(${liveYoY}%)`);
+            }
+
+            if (autoL4Tag && autoL4Tag !== '均線區間整理') parts.push(autoL4Tag);
+            return parts.length > 0 ? parts.join('、') : '非內建庫個股，已帶入公開數據供觀察與輸入成本';
+          })()
         };
 
         window._currentStock = merged;
