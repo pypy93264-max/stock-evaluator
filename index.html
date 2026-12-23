@@ -68,10 +68,6 @@
                 <span id="search-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
               </button>
             </div>
-            <button onclick="togglePasteParserModal()"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition shrink-0">
-              📋 貼上看盤文字解析
-            </button>
           </div>
 
           <!-- 近期查詢動態紀錄列（最多保留近 5 筆，桌機版靠右併入同一行） -->
@@ -364,6 +360,11 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
         <h2 class="text-base font-bold text-slate-900">3. 我的追蹤清單（點擊列可載入上方檢視）</h2>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-refresh-all" onclick="refreshAllWatchlistPrices()"
+            class="px-3 py-1.5 text-xs font-bold rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition flex items-center gap-1.5">
+            <span id="refresh-all-spinner" class="hidden w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <span id="refresh-all-text">↻ 一鍵更新全部市價</span>
+          </button>
           <button onclick="exportJSON()"
             class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
             📤 匯出備份 (.json)
@@ -385,6 +386,26 @@
             class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 transition">
             ↺ 載入範例
           </button>
+        </div>
+      </div>
+
+      <!-- 組合健康度總覽條 -->
+      <div id="portfolio-health-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-medium text-emerald-800">核心 / 續抱修復</span>
+          <span id="health-action-count" class="text-base font-extrabold text-emerald-700">0</span>
+        </div>
+        <div class="rounded-xl bg-indigo-50/80 border border-indigo-200/80 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-medium text-indigo-800">風向球 / 觀察備選</span>
+          <span id="health-watch-count" class="text-base font-extrabold text-indigo-700">0</span>
+        </div>
+        <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-medium text-amber-800">逢反彈調節 / 精簡</span>
+          <span id="health-trim-count" class="text-base font-extrabold text-amber-700">0</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-600">已持有 / 未持有</span>
+          <span class="text-sm font-extrabold text-slate-800"><span id="health-held-count" class="text-indigo-600">0</span> / <span id="health-unheld-count" class="text-slate-500">0</span></span>
         </div>
       </div>
 
@@ -413,10 +434,16 @@
       <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-              <th class="px-4 py-3 whitespace-nowrap">標的 / 屬性</th>
-              <th class="px-4 py-3 text-right whitespace-nowrap">市價 / 持有均價</th>
-              <th class="px-3 py-3 text-center whitespace-nowrap">總分</th>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 select-none">
+              <th onclick="toggleWatchlistSort('code')" class="px-4 py-3 whitespace-nowrap cursor-pointer hover:bg-slate-100 transition">
+                標的 / 屬性 <span id="sort-icon-code" class="text-indigo-600 ml-0.5">↑</span>
+              </th>
+              <th onclick="toggleWatchlistSort('pnl')" class="px-4 py-3 text-right whitespace-nowrap cursor-pointer hover:bg-slate-100 transition">
+                市價 / 持有均價 <span id="sort-icon-pnl" class="text-slate-400 ml-0.5">↕</span>
+              </th>
+              <th onclick="toggleWatchlistSort('score')" class="px-3 py-3 text-center whitespace-nowrap cursor-pointer hover:bg-slate-100 transition">
+                總分 <span id="sort-icon-score" class="text-slate-400 ml-0.5">↕</span>
+              </th>
               <th class="px-4 py-3">實戰定位結論 / 摘要</th>
               <th class="px-4 py-3 text-center whitespace-nowrap">操作</th>
             </tr>
@@ -1156,23 +1183,9 @@
     let watchlist = [];
     let recentSearches = [];
     let currentFilter = 'all';
+    let currentSortKey = 'code'; // 'code' | 'score' | 'pnl'
+    let currentSortDir = 'asc';  // 'asc' | 'desc'
     let pendingImportPayload = null;
-
-    // 範例持有均價（僅供「↺ 載入範例」演示用）
-    function getSampleCost(code) {
-      const sampleCosts = {
-        '009816': 10.25,
-        '00919': 23.10,
-        '00937B': 13.40,
-        '00712': 7.31,
-        '00685L': 7.35,
-        '6669': 1557.58,
-        '2385': 104.41,
-        '5871': 115.35,
-        '2548': 95.78
-      };
-      return sampleCosts[code] || 0;
-    }
 
     // 判斷代號是否為 ETF（00 開頭或內建資料庫標記 isETF）
     function detectIsETF(code, dbItem = null) {
@@ -1201,6 +1214,7 @@
       let liveName = null;
       let liveMA20 = null;
       let liveMA60 = null;
+      let liveAvgVol = null;
       let liveInstNetLots = null;
       let liveFetched = false;
 
@@ -1233,6 +1247,11 @@
           const pJson = await priceRes.value.json();
           if (pJson.data && pJson.data.length > 0) {
             const closes = pJson.data.map(d => Number(d.close)).filter(n => n > 0);
+            const volumes = pJson.data.map(d => Number(d.Trading_Volume) || 0).filter(n => n > 0);
+            if (volumes.length > 0) {
+              const last20Vol = volumes.slice(-20);
+              liveAvgVol = Math.round(last20Vol.reduce((a, b) => a + b, 0) / last20Vol.length / 1000);
+            }
             if (closes.length > 0) {
               livePrice = closes[closes.length - 1];
               liveFetched = true;
@@ -1371,6 +1390,11 @@
             techParts.push(`近10日三大法人 ${sign}${liveInstNetLots.toLocaleString()} 張`);
           }
 
+          if (liveAvgVol !== null) {
+            const volDesc = liveAvgVol >= 1000 ? '流動性充沛' : liveAvgVol >= 300 ? '量能溫和' : '流動性偏低留意滑價';
+            techParts.push(`20日均量 ${liveAvgVol.toLocaleString()} 張（${volDesc}）`);
+          }
+
           autoL4 = Math.min(20, techScore + chipScore);
           autoL4Tag = autoL4 >= 17 ? '均線多頭＋法人買超' : autoL4 >= 13 ? '位階平穩籌碼中性' : autoL4 >= 9 ? '震盪整理觀望' : '均線偏弱＋法人調節';
           autoL4Desc = `【即時自動計算】${techParts.join('；')}。`;
@@ -1404,13 +1428,16 @@
           gm: baseData ? baseData.gm : null,
           yoy: finalYoY,
           ytdYoy: baseData ? baseData.ytdYoy : finalYoY,
-          liquidity: baseData ? baseData.liquidity : 'high',
+          avgVol: liveAvgVol !== null ? liveAvgVol : (baseData ? baseData.avgVol : null),
+          liquidity: liveAvgVol !== null
+            ? (liveAvgVol >= 1000 ? 'high' : liveAvgVol >= 300 ? 'mid' : 'low')
+            : (baseData ? baseData.liquidity : 'high'),
           l1: baseData ? baseData.l1 : (isETFCode ? 23 : 18),
           l1Tag: baseData ? baseData.l1Tag : (isETFCode ? '指數規則與費率檢視' : 'ROE/毛利率待補'),
-          l1Desc: baseData ? baseData.l1Desc : (isETFCode ? '已帶入公開市價，請留意該 ETF 追蹤指數編製邏輯與內扣費用率。' : '公開 API 未提供單季 ROE 與毛利率（顯示 — 待補）；可點「貼上看盤文字解析」補齊以提升準確度。'),
+          l1Desc: baseData ? baseData.l1Desc : (isETFCode ? '已帶入公開市價，請留意該 ETF 追蹤指數編製邏輯與內扣費用率。' : '公開 API 未提供單季 ROE 與毛利率（顯示 — 待補）。'),
           l2: autoL2,
           l2Tag: isETFCode
-            ? (baseData ? baseData.l2Tag : '含息報酬與填息追蹤')
+            ? (baseData ? baseData.l2Tag : '含息報酬與填息觀察')
             : (liveYoY !== null ? (liveYoY >= 15 ? '高速成長延續' : liveYoY >= 5 ? '溫和穩健成長' : liveYoY >= 0 ? '短期過渡整理' : '衰退承壓') : (baseData ? baseData.l2Tag : '溫和穩健成長')),
           l2Desc: isETFCode
             ? (baseData ? baseData.l2Desc : '評估 ETF 應觀察長期含息總報酬與填息能力，而非單看高配息率。')
@@ -1466,8 +1493,8 @@
         }
       } else {
         sourceDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
-        sourceBadge.textContent = `尚無 ${cleanCode} 內建資料，請點右上角「📋 貼上看盤文字解析」`;
-        showToast(`尚無 ${cleanCode} 內建資料，可使用貼上看盤文字解析`, true);
+        sourceBadge.textContent = `尚無 ${cleanCode} 內建資料，可確認代號是否正確或回報新增至資料庫`;
+        showToast(`尚無 ${cleanCode} 內建資料`, true);
       }
     }
 
@@ -1538,85 +1565,7 @@
       evaluateCurrent();
     }
 
-    // 3. 貼上 Yahoo/Goodinfo 文字自動解析（支援個股與 ETF）
-    function togglePasteParserModal() {
-      document.getElementById('paste-parser-modal').classList.toggle('hidden');
-    }
-
-    function parsePastedMarketText() {
-      const text = document.getElementById('paste-raw-textarea').value.trim();
-      if (!text) {
-        showToast('請先貼上從 Yahoo股市 或 Goodinfo 複製的文字', true);
-        return;
-      }
-
-      const codeMatch = text.match(/\b(00\d{2,4}[A-Z]?|\d{4})\b/);
-      const priceMatch = text.match(/(?:成交價|收盤價|股價|現價|市價)[^\d\-]*([\d,]+(?:\.\d+)?)/i) || text.match(/\b(\d{1,4}\.\d{1,2})\b/);
-      const peMatch = text.match(/(?:本益比|PER|前瞻本益比)[^\d\-]*([\d]+(?:\.\d+)?)/i);
-      const roeMatch = text.match(/(?:ROE|股東權益報酬率)[^\d\-]*([\-]?\d+(?:\.\d+)?)\s*%?/i);
-      const gmMatch = text.match(/(?:毛利率)[^\d\-]*([\-]?\d+(?:\.\d+)?)\s*%?/i);
-      const yoyMatch = text.match(/(?:營收年增|年增率|YoY)[^\d\-+]*([+\-]?\d+(?:\.\d+)?)\s*%?/i);
-
-      const code = codeMatch ? codeMatch[1].toUpperCase() : (window._currentStock?.code || '9999');
-      const isETF = detectIsETF(code, TAIWAN_STOCK_DB[code]);
-      let name = TAIWAN_STOCK_DB[code]?.name || '';
-      if (!name) {
-        const nameBefore = text.match(new RegExp(`([\\u4e00-\\u9fa5A-Za-z0-9+\\-*]{2,12})\\s*\\(?${code}\\)?`));
-        const nameAfter = text.match(new RegExp(`${code}\\s*([\\u4e00-\\u9fa5A-Za-z0-9+\\-*]{2,12})`));
-        if (nameBefore && !['成交價', '收盤價', '本益比', '毛利率'].includes(nameBefore[1])) name = nameBefore[1];
-        else if (nameAfter && !['成交價', '收盤價', '本益比', '毛利率'].includes(nameAfter[1])) name = nameAfter[1];
-        else name = isETF ? `自訂 ETF ${code}` : `自訂解析 ${code}`;
-      }
-
-      const price = priceMatch ? parseFloat(priceMatch[1].replace(/,/g, '')) : 0;
-      const pe = peMatch ? parseFloat(peMatch[1]) : 0;
-      const roe = roeMatch ? parseFloat(roeMatch[1]) : 12.0;
-      const gm = gmMatch ? parseFloat(gmMatch[1]) : 20.0;
-      const yoy = yoyMatch ? parseFloat(yoyMatch[1]) : 8.0;
-
-      const l1 = isETF ? 24 : (roe >= 25 ? 28 : roe >= 15 ? 24 : roe >= 10 ? 20 : 14);
-      const l2 = isETF ? 20 : (yoy >= 25 ? 24 : yoy >= 15 ? 21 : yoy >= 5 ? 18 : yoy >= 0 ? 15 : 10);
-      const l3 = isETF ? 20 : (pe > 0 && pe <= 16 ? 20 : 17);
-      const l4 = isETF ? 16 : 15;
-
-      const parsedStock = {
-        isETF,
-        code,
-        name,
-        sector: TAIWAN_STOCK_DB[code]?.sector || (isETF ? 'ETF · 主題 / 策略型' : '一般產業 / 綜合'),
-        categoryKey: TAIWAN_STOCK_DB[code]?.categoryKey || (isETF ? 'etf_tech' : 'other'),
-        etfSpec: TAIWAN_STOCK_DB[code]?.etfSpec || (isETF ? '已從看盤文字解析市價' : ''),
-        price,
-        pe: isETF ? 0 : pe,
-        cost: parseHoldingCost(document.getElementById('in-cost').value),
-        roe,
-        gm,
-        yoy,
-        ytdYoy: yoy,
-        liquidity: 'high',
-        l1,
-        l1Tag: isETF ? '指數規則與費率檢視' : (roe >= 15 ? '穩健獲利品質' : '獲利水準普通'),
-        l1Desc: isETF ? '已解析最新市價，請核對該 ETF 追蹤指數規則與內扣費用。' : `ROE ${roe}%、毛利率 ${gm}%。`,
-        l2,
-        l2Tag: isETF ? '含息報酬與填息追蹤' : (yoy >= 15 ? '高速成長延續' : yoy >= 5 ? '溫和穩健成長' : '成長動能平緩'),
-        l2Desc: isETF ? '評估 ETF 應關注長期含息總報酬與填息紀錄。' : `單月營收 YoY ${yoy >= 0 ? '+' : ''}${yoy}%。`,
-        l3,
-        l3Tag: isETF ? '資產配置互補性檢視' : (pe > 0 && pe <= 16 ? '估值區間合理' : '估值與題材觀察'),
-        l3Desc: isETF ? '檢視與現有 009816 及月月配組合是否互補。' : (pe > 0 ? `目前本益比約 ${pe} 倍。` : '已自動解析基本面指標。'),
-        l4,
-        l4Tag: isETF ? '折溢價與持有紀律' : '均線區間整理',
-        l4Desc: isETF ? '買進前確認即時折溢價在 0.5% 以內。' : '可輸入持有均價檢視損益與建議。',
-        catalystSummary: isETF ? `文字解析 ETF（市價 ${price} 元）` : `文字解析建立（ROE ${roe}% / 營收 ${yoy >= 0 ? '+' : ''}${yoy}%）`
-      };
-
-      window._currentStock = parsedStock;
-      populateReadonlyUI(parsedStock);
-      recordRecentSearch(parsedStock.code, parsedStock.name);
-      togglePasteParserModal();
-      showToast(`已解析並帶入 ${parsedStock.code} ${parsedStock.name}`);
-    }
-
-    // 4. 實戰定位結論計算引擎（支援全類型 ETF 專屬配置邏輯 ＋ 個股規則引擎）
+    // 3. 實戰定位結論計算引擎（支援全類型 ETF 專屬配置邏輯 ＋ 個股規則引擎）
     function computePositioning(data, userCostOverride = undefined) {
       const isETF = detectIsETF(data.code, data);
       const l1 = Number(data.l1) || 0;
@@ -2061,10 +2010,194 @@
       saveStorage();
       renderWatchlist();
     }
-    // 渲染底部追蹤清單總表（5 欄寬敞版面、放大字體、預設依代號排序）
+
+    // 切換追蹤清單欄位排序
+    function toggleWatchlistSort(key) {
+      if (currentSortKey === key) {
+        currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSortKey = key;
+        currentSortDir = key === 'code' ? 'asc' : 'desc';
+      }
+      renderWatchlist();
+    }
+
+    // 一鍵批次更新追蹤清單內全部標的的最新市價與評分
+    let _isRefreshingAll = false;
+    async function refreshAllWatchlistPrices() {
+      if (_isRefreshingAll || watchlist.length === 0) {
+        if (watchlist.length === 0) showToast('目前追蹤清單為空，無需更新', true);
+        return;
+      }
+      _isRefreshingAll = true;
+      const btn = document.getElementById('btn-refresh-all');
+      const spinner = document.getElementById('refresh-all-spinner');
+      const textEl = document.getElementById('refresh-all-text');
+      btn.disabled = true;
+      btn.classList.add('opacity-75', 'cursor-wait');
+      spinner.classList.remove('hidden');
+
+      let updatedCount = 0;
+      const total = watchlist.length;
+      const today = new Date();
+      const startDate14 = new Date(today.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const startDate95 = new Date(today.getTime() - 95 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const revStartDate = new Date(today.getTime() - 400 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+      for (let i = 0; i < total; i++) {
+        const item = watchlist[i];
+        const code = item.code;
+        const isETF = detectIsETF(code, item);
+        textEl.textContent = `更新中 ${i + 1}/${total}...`;
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3500);
+          const requests = [
+            fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code}&start_date=${startDate95}`, { signal: controller.signal }),
+            isETF ? Promise.resolve(null) : fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPER&data_id=${code}&start_date=${startDate14}`, { signal: controller.signal }),
+            isETF ? Promise.resolve(null) : fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=${code}&start_date=${revStartDate}`, { signal: controller.signal }),
+            fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=${code}&start_date=${startDate14}`, { signal: controller.signal })
+          ];
+          const [priceRes, perRes, revRes, instRes] = await Promise.allSettled(requests);
+          clearTimeout(timeoutId);
+
+          let changed = false;
+          let livePrice = item.price;
+          let liveMA20 = null, liveMA60 = null, liveAvgVol = null;
+
+          if (priceRes.status === 'fulfilled' && priceRes.value && priceRes.value.ok) {
+            const pJson = await priceRes.value.json();
+            if (pJson.data && pJson.data.length > 0) {
+              const closes = pJson.data.map(d => Number(d.close)).filter(n => n > 0);
+              const volumes = pJson.data.map(d => Number(d.Trading_Volume) || 0).filter(n => n > 0);
+              if (volumes.length > 0) {
+                const last20Vol = volumes.slice(-20);
+                liveAvgVol = Math.round(last20Vol.reduce((a, b) => a + b, 0) / last20Vol.length / 1000);
+                item.avgVol = liveAvgVol;
+                item.liquidity = liveAvgVol >= 1000 ? 'high' : liveAvgVol >= 300 ? 'mid' : 'low';
+              }
+              if (closes.length > 0) {
+                livePrice = closes[closes.length - 1];
+                item.price = livePrice;
+                changed = true;
+                if (closes.length >= 20) liveMA20 = Number((closes.slice(-20).reduce((a, b) => a + b, 0) / 20).toFixed(2));
+                if (closes.length >= 60) liveMA60 = Number((closes.slice(-60).reduce((a, b) => a + b, 0) / 60).toFixed(2));
+              }
+            }
+          }
+
+          let livePE = item.pe;
+          let liveDivYield = item.divYield ?? null;
+          if (!isETF && perRes.status === 'fulfilled' && perRes.value && perRes.value.ok) {
+            const perJson = await perRes.value.json();
+            if (perJson.data && perJson.data.length > 0) {
+              const latestPer = perJson.data[perJson.data.length - 1];
+              if (latestPer.PER && Number(latestPer.PER) > 0) { livePE = Number(latestPer.PER); item.pe = livePE; changed = true; }
+              if (latestPer.dividend_yield !== undefined && latestPer.dividend_yield !== null) { liveDivYield = Number(latestPer.dividend_yield); item.divYield = liveDivYield; }
+            }
+          }
+
+          if (!isETF && revRes.status === 'fulfilled' && revRes.value && revRes.value.ok) {
+            const revJson = await revRes.value.json();
+            if (revJson.data && revJson.data.length >= 13) {
+              const latestRev = revJson.data[revJson.data.length - 1];
+              const prevYearRev = revJson.data.find(r => r.revenue_year === latestRev.revenue_year - 1 && r.revenue_month === latestRev.revenue_month);
+              if (prevYearRev && Number(prevYearRev.revenue) > 0) {
+                const liveYoY = Number((((Number(latestRev.revenue) - Number(prevYearRev.revenue)) / Number(prevYearRev.revenue)) * 100).toFixed(1));
+                item.yoy = liveYoY;
+                item.l2 = liveYoY >= 25 ? 24 : liveYoY >= 15 ? 21 : liveYoY >= 5 ? 18 : liveYoY >= 0 ? 15 : 10;
+                item.l2Desc = `【即時自動計算】最新單月營收 YoY ${liveYoY >= 0 ? '+' : ''}${liveYoY}%。`;
+                changed = true;
+              }
+            }
+          }
+
+          let liveInstNetLots = null;
+          if (instRes.status === 'fulfilled' && instRes.value && instRes.value.ok) {
+            const instJson = await instRes.value.json();
+            if (instJson.data && instJson.data.length > 0) {
+              const totalNetShares = instJson.data.reduce((sum, row) => sum + (Number(row.buy) || 0) - (Number(row.sell) || 0), 0);
+              liveInstNetLots = Math.round(totalNetShares / 1000);
+            }
+          }
+
+          if (!isETF && (livePE > 0 || liveDivYield !== null)) {
+            let peScore = 10;
+            if (livePE > 0 && livePE <= 12) peScore = 15;
+            else if (livePE > 0 && livePE <= 16) peScore = 13;
+            else if (livePE > 0 && livePE <= 22) peScore = 10;
+            else if (livePE > 0 && livePE <= 30) peScore = 7;
+            else if (livePE > 30) peScore = 4;
+            let yieldScore = 5;
+            if (liveDivYield !== null) {
+              if (liveDivYield >= 5) yieldScore = 10;
+              else if (liveDivYield >= 3.5) yieldScore = 8;
+              else if (liveDivYield >= 2) yieldScore = 5;
+              else yieldScore = 3;
+            }
+            item.l3 = Math.min(25, peScore + yieldScore);
+            item.l3Tag = item.l3 >= 21 ? '估值具安全邊際' : item.l3 >= 16 ? '估值區間合理' : '估值偏高或無殖利率保護';
+          }
+
+          if (liveMA20 !== null || liveMA60 !== null || liveInstNetLots !== null) {
+            let techScore = 6;
+            const techParts = [];
+            if (liveMA20 !== null && liveMA60 !== null && livePrice > 0) {
+              if (livePrice >= liveMA20 && liveMA20 >= liveMA60) { techScore = 10; techParts.push(`多頭排列（20MA ${liveMA20} / 60MA ${liveMA60}）`); }
+              else if (livePrice >= liveMA60) { techScore = 8; techParts.push(`站穩季線 60MA (${liveMA60})`); }
+              else if (livePrice >= liveMA20) { techScore = 6; techParts.push(`反彈站回月線 (${liveMA20})`); }
+              else { techScore = 3; techParts.push(`均線下方整理`); }
+            }
+            let chipScore = 6;
+            if (liveInstNetLots !== null) {
+              if (liveInstNetLots >= 3000) chipScore = 10;
+              else if (liveInstNetLots >= 500) chipScore = 8;
+              else if (liveInstNetLots >= 0) chipScore = 6;
+              else if (liveInstNetLots >= -3000) chipScore = 4;
+              else chipScore = 2;
+              const sign = liveInstNetLots >= 0 ? '+' : '';
+              techParts.push(`近10日法人 ${sign}${liveInstNetLots.toLocaleString()} 張`);
+            }
+            if (liveAvgVol !== null) {
+              const volDesc = liveAvgVol >= 1000 ? '流動性充沛' : liveAvgVol >= 300 ? '量能溫和' : '流動性偏低';
+              techParts.push(`均量 ${liveAvgVol.toLocaleString()} 張（${volDesc}）`);
+            }
+            item.l4 = Math.min(20, techScore + chipScore);
+            item.l4Tag = item.l4 >= 17 ? '均線多頭＋法人買超' : item.l4 >= 13 ? '位階平穩籌碼中性' : item.l4 >= 9 ? '震盪整理觀望' : '均線偏弱＋法人調節';
+            item.l4Desc = `【即時自動計算】${techParts.join('；')}。`;
+            changed = true;
+          }
+
+          if (changed) updatedCount++;
+        } catch (err) {
+          console.warn('批次更新單檔失敗:', code, err);
+        }
+      }
+
+      saveStorage();
+      renderWatchlist();
+
+      // 若畫面上方正在檢視某檔已更新的股票，同步刷新
+      if (window._currentStock) {
+        const refreshed = watchlist.find(s => s.code === window._currentStock.code);
+        if (refreshed) {
+          window._currentStock = { ...refreshed };
+          populateReadonlyUI(window._currentStock);
+        }
+      }
+
+      _isRefreshingAll = false;
+      btn.disabled = false;
+      btn.classList.remove('opacity-75', 'cursor-wait');
+      spinner.classList.add('hidden');
+      textEl.textContent = '↻ 一鍵更新全部市價';
+      showToast(`已完成更新：${updatedCount}/${total} 檔標的已同步最新市價與評分`);
+    }
+
+    // 渲染底部追蹤清單總表（5 欄寬敞版面、組合健康度統計、支援表頭點擊排序）
     function renderWatchlist() {
       const tbody = document.getElementById('watchlist-tbody');
-      sortWatchlistByCode();
       document.getElementById('count-all').textContent = watchlist.length;
 
       const badgeStyles = {
@@ -2074,7 +2207,7 @@
         rose: 'bg-rose-50 text-rose-800 border-rose-200'
       };
 
-      const rows = watchlist
+      const allComputed = watchlist
         .map(item => {
           try {
             return { item, res: computePositioning(item, item.cost) };
@@ -2083,8 +2216,50 @@
             return null;
           }
         })
-        .filter(Boolean)
-        .filter(({ res }) => currentFilter === 'all' || res.category === currentFilter);
+        .filter(Boolean);
+
+      // 更新「組合健康度總覽條」
+      const actionCount = allComputed.filter(x => x.res.category === 'action').length;
+      const watchCount = allComputed.filter(x => x.res.category === 'watch').length;
+      const trimCount = allComputed.filter(x => x.res.category === 'trim').length;
+      const heldCount = allComputed.filter(x => x.res.hasCost).length;
+      const unheldCount = allComputed.length - heldCount;
+      document.getElementById('health-action-count').textContent = actionCount;
+      document.getElementById('health-watch-count').textContent = watchCount;
+      document.getElementById('health-trim-count').textContent = trimCount;
+      document.getElementById('health-held-count').textContent = heldCount;
+      document.getElementById('health-unheld-count').textContent = unheldCount;
+
+      // 更新表頭排序圖示
+      ['code', 'pnl', 'score'].forEach(k => {
+        const el = document.getElementById(`sort-icon-${k}`);
+        if (!el) return;
+        if (currentSortKey === k) {
+          el.textContent = currentSortDir === 'asc' ? '↑' : '↓';
+          el.className = 'text-indigo-600 ml-0.5';
+        } else {
+          el.textContent = '↕';
+          el.className = 'text-slate-400 ml-0.5';
+        }
+      });
+
+      const rows = allComputed
+        .filter(({ res }) => currentFilter === 'all' || res.category === currentFilter)
+        .sort((a, b) => {
+          const dir = currentSortDir === 'asc' ? 1 : -1;
+          if (currentSortKey === 'score') {
+            return (a.res.totalScore - b.res.totalScore) * dir;
+          }
+          if (currentSortKey === 'pnl') {
+            const getPnlVal = (r) => {
+              if (!r.hasCost) return -99999;
+              if (r.cost === 0) return 99999;
+              return r.pnlPct !== null ? r.pnlPct : -99998;
+            };
+            return (getPnlVal(a.res) - getPnlVal(b.res)) * dir;
+          }
+          return String(a.item.code).localeCompare(String(b.item.code), 'en', { numeric: true }) * dir;
+        });
 
       if (rows.length === 0) {
         const emptyHint = watchlist.length === 0
