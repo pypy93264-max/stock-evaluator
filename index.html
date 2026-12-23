@@ -180,9 +180,77 @@
             <span>＋ 加入追蹤清單</span>
           </button>
         </div>
+
+        <!-- 四層漏斗診斷卡片區（放回左側欄，平衡左右高度） -->
+        <div class="space-y-3 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h3 id="sec2-title" class="text-xs font-bold uppercase tracking-wider text-slate-500">2. 四層漏斗評估明細（滿分 100 分）</h3>
+            <span id="model-type-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">個股評估模型</span>
+          </div>
+
+          <!-- 第一層（30分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L1</span>
+                <span id="l1-title" class="text-xs sm:text-sm font-bold text-slate-800">獲利品質（30分）</span>
+                <span id="l1-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高ROE高毛利</span>
+              </div>
+              <span id="l1-score-text" class="text-sm font-extrabold text-indigo-600">29 / 30</span>
+            </div>
+            <p id="l1-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              近四季 ROE 38.2%、毛利率 66.4%，具頂尖定價權與高資本回報。
+            </p>
+          </div>
+
+          <!-- 第二層（25分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L2</span>
+                <span id="l2-title" class="text-xs sm:text-sm font-bold text-slate-800">成長動能（25分）</span>
+                <span id="l2-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高速成長延續</span>
+              </div>
+              <span id="l2-score-text" class="text-sm font-extrabold text-indigo-600">24 / 25</span>
+            </div>
+            <p id="l2-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              近月營收 YoY +63.5%、累計 +48.2%，AI 與 HPC 需求強勁。
+            </p>
+          </div>
+
+          <!-- 第三層（25分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L3</span>
+                <span id="l3-title" class="text-xs sm:text-sm font-bold text-slate-800">估值與安全邊際（25分）</span>
+                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">自動估值評分</span>
+              </div>
+              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">20 / 25</span>
+            </div>
+            <p id="l3-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              自動依最新本益比（PE）與現金殖利率計算估值安全邊際。
+            </p>
+          </div>
+
+          <!-- 第四層（20分） -->
+          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L4</span>
+                <span id="l4-title" class="text-xs sm:text-sm font-bold text-slate-800">均線位階與法人籌碼（20分）</span>
+                <span id="l4-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-100 text-sky-800 border border-sky-200">均線＋籌碼自動算</span>
+              </div>
+              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
+            </div>
+            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
+              自動抓取近 90 日收盤價計算 20MA／60MA，並統計近 10 日三大法人買賣超張數。
+            </p>
+          </div>
+        </div>
       </section>
 
-      <!-- 右側欄：實戰定位結論儀表板 ＋ 四層漏斗評估明細 (5 欄) -->
+      <!-- 右側欄：實戰定位結論儀表板 (5 欄) -->
       <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 sticky top-24">
         <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
@@ -287,74 +355,6 @@
           <ul id="res-risks" class="space-y-1 text-xs text-rose-900/90 leading-relaxed list-disc list-inside">
             <!-- 動態產生 -->
           </ul>
-        </div>
-
-        <!-- 四層漏斗診斷卡片區（移至右側欄，平衡左右版面高度） -->
-        <div class="space-y-3 pt-2 border-t border-slate-100">
-          <div class="flex items-center justify-between">
-            <h3 id="sec2-title" class="text-xs font-bold uppercase tracking-wider text-slate-500">2. 四層漏斗評估明細（滿分 100 分）</h3>
-            <span id="model-type-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">個股評估模型</span>
-          </div>
-
-          <!-- 第一層（30分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L1</span>
-                <span id="l1-title" class="text-xs sm:text-sm font-bold text-slate-800">獲利品質（30分）</span>
-                <span id="l1-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高ROE高毛利</span>
-              </div>
-              <span id="l1-score-text" class="text-sm font-extrabold text-indigo-600">29 / 30</span>
-            </div>
-            <p id="l1-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              近四季 ROE 38.2%、毛利率 66.4%，具頂尖定價權與高資本回報。
-            </p>
-          </div>
-
-          <!-- 第二層（25分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L2</span>
-                <span id="l2-title" class="text-xs sm:text-sm font-bold text-slate-800">成長動能（25分）</span>
-                <span id="l2-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">高速成長延續</span>
-              </div>
-              <span id="l2-score-text" class="text-sm font-extrabold text-indigo-600">24 / 25</span>
-            </div>
-            <p id="l2-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              近月營收 YoY +63.5%、累計 +48.2%，AI 與 HPC 需求強勁。
-            </p>
-          </div>
-
-          <!-- 第三層（25分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L3</span>
-                <span id="l3-title" class="text-xs sm:text-sm font-bold text-slate-800">估值與安全邊際（25分）</span>
-                <span id="l3-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200">自動估值評分</span>
-              </div>
-              <span id="l3-score-text" class="text-sm font-extrabold text-indigo-600">20 / 25</span>
-            </div>
-            <p id="l3-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              自動依最新本益比（PE）與現金殖利率計算估值安全邊際。
-            </p>
-          </div>
-
-          <!-- 第四層（20分） -->
-          <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/90 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center">L4</span>
-                <span id="l4-title" class="text-xs sm:text-sm font-bold text-slate-800">均線位階與法人籌碼（20分）</span>
-                <span id="l4-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-100 text-sky-800 border border-sky-200">均線＋籌碼自動算</span>
-              </div>
-              <span id="l4-score-text" class="text-sm font-extrabold text-indigo-600">16 / 20</span>
-            </div>
-            <p id="l4-detail-text" class="text-xs text-slate-600 leading-relaxed pl-8">
-              自動抓取近 90 日收盤價計算 20MA／60MA，並統計近 10 日三大法人買賣超張數。
-            </p>
-          </div>
         </div>
       </section>
     </div>
